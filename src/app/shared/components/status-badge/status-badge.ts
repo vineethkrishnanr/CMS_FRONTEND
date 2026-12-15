@@ -1,9 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
-  imports: [],
   selector: 'app-status-badge',
-  styleUrl: './status-badge.scss',
+  imports: [],
   templateUrl: './status-badge.html',
+  styleUrl: './status-badge.scss',
 })
-export class StatusBadge {}
+export class StatusBadge {
+  label = input('');
+  tone = input<'success' | 'danger' | 'warning' | 'info' | 'neutral'>('neutral');
+}

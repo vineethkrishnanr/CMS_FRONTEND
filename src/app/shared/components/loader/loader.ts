@@ -1,9 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
-  imports: [],
   selector: 'app-loader',
-  styleUrl: './loader.scss',
+  imports: [],
   templateUrl: './loader.html',
+  styleUrl: './loader.scss',
 })
-export class Loader {}
+export class Loader {
+  message = input('Loading…');
+}
