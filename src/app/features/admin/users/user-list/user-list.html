@@ -1,1 +1,70 @@
-<p>user-list works!</p>
+<app-page-header title="Staff" subtitle="All clinic staff accounts" />
+
+<form class="toolbar" [formGroup]="filters">
+  <input
+    class="input"
+    type="search"
+    placeholder="Search by name, username or email"
+    aria-label="Search staff"
+    formControlName="search"
+  />
+
+  <select class="input" aria-label="Filter by role" formControlName="role">
+    <option value="">All roles</option>
+    @for (role of roles; track role) {
+      <option [value]="role">{{ roleLabels[role] }}</option>
+    }
+  </select>
+
+  <select class="input" aria-label="Filter by status" formControlName="status">
+    <option value="">Any status</option>
+    <option value="true">Active</option>
+    <option value="false">Inactive</option>
+  </select>
+</form>
+
+<section class="table-card">
+  @if (loading()) {
+    <app-loader message="Loading staff…" />
+  } @else if (error()) {
+    <div class="state">
+      <p>{{ error() }}</p>
+      <button type="button" class="btn" (click)="retry()">Try again</button>
+    </div>
+  } @else if (users().length === 0) {
+    <div class="state">No staff match your search.</div>
+  } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Phone</th>
+          <th>Status</th>
+          <th>Last sign in</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of users(); track user.id) {
+          <tr>
+            <td>
+              <strong>{{ fullName(user) }}</strong>
+              <small>{{ user.email || 'No email' }}</small>
+            </td>
+            <td>{{ user.username }}</td>
+            <td>{{ roleLabels[user.role] }}</td>
+            <td>{{ user.phone || '—' }}</td>
+            <td>
+              <app-status-badge
+                [label]="user.is_active ? 'Active' : 'Inactive'"
+                [tone]="user.is_active ? 'success' : 'neutral'"
+              />
+            </td>
+            <td>{{ user.last_login ? (user.last_login | date: 'd MMM y, h:mm a') : 'Never' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
