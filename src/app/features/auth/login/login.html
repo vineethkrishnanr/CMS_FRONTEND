@@ -1,1 +1,49 @@
-<p>login works!</p>
+<main class="login">
+  <section class="brand">
+    <h1>CarePoint Clinic</h1>
+    <p>One visit, four stations, one record.</p>
+
+    <ol class="journey">
+      <li>Reception</li>
+      <li>Doctor</li>
+      <li>Laboratory</li>
+      <li>Pharmacy</li>
+    </ol>
+  </section>
+
+  <section class="panel">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <h2>Staff sign in</h2>
+
+      <label for="username">Username</label>
+      <input id="username" formControlName="username" autocomplete="username" />
+      @if (form.controls.username.touched && form.controls.username.invalid) {
+        <small>Enter your username.</small>
+      }
+
+      <label for="password">Password</label>
+      <div class="password">
+        <input
+          id="password"
+          formControlName="password"
+          autocomplete="current-password"
+          [type]="showPassword() ? 'text' : 'password'"
+        />
+        <button type="button" class="toggle" (click)="showPassword.set(!showPassword())">
+          {{ showPassword() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <small>Enter your password.</small>
+      }
+
+      @if (error()) {
+        <p class="alert" role="alert">{{ error() }}</p>
+      }
+
+      <button type="submit" class="primary" [disabled]="loading()">
+        {{ loading() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+  </section>
+</main>

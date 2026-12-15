@@ -1,0 +1,52 @@
+.login { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; }
+
+.brand {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 3rem clamp(2rem, 6vw, 6rem);
+  background: var(--teal-dark); color: #fff;
+
+  h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.2rem) Georgia, serif; }
+  p { opacity: 0.85; }
+}
+
+// The patient's path through the clinic
+.journey {
+  list-style: none; margin: 2.5rem 0 0; padding: 0;
+
+  li {
+    position: relative; padding: 0 0 2rem 2.25rem;
+
+    &::before {
+      content: ''; position: absolute; left: 0; top: 0.2rem;
+      width: 14px; height: 14px; border: 3px solid #f4a28c; border-radius: 50%;
+    }
+    &:not(:last-child)::after {
+      content: ''; position: absolute; left: 6px; top: 1.2rem; bottom: 0;
+      width: 2px; background: rgb(255 255 255 / 35%);
+    }
+  }
+}
+
+.panel { display: grid; place-items: center; padding: 2rem; }
+form { display: flex; flex-direction: column; width: min(100%, 360px); }
+label { margin: 1rem 0 0.35rem; font-weight: 600; }
+input {
+  width: 100%; padding: 0.75rem; font: inherit;
+  border: 1px solid var(--border); border-radius: var(--radius);
+}
+.password { display: flex; gap: 0.5rem; }
+.toggle { border: 0; background: none; color: var(--teal); cursor: pointer; }
+small { margin-top: 0.3rem; color: var(--coral); }
+.alert { padding: 0.75rem; border-left: 4px solid var(--coral); background: #fbeae6; }
+
+.primary {
+  margin-top: 1.5rem; padding: 0.85rem; border: 0; border-radius: var(--radius);
+  background: var(--coral); color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+
+  &:disabled { opacity: 0.6; cursor: wait; }
+}
+
+@media (max-width: 760px) {
+  .login { grid-template-columns: 1fr; }
+  .journey { display: none; }
+}
