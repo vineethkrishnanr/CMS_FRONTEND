@@ -1,0 +1,28 @@
+header {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.75rem 2rem;
+  background: rgb(255 255 255 / 85%); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.title { color: var(--muted); font-weight: 600; }
+.actions { display: flex; align-items: center; gap: 1.25rem; }
+.user { display: flex; align-items: center; gap: 0.7rem; color: var(--text); text-decoration: none; }
+
+.avatar {
+  display: grid; place-items: center; width: 40px; height: 40px;
+  border-radius: 50%; background: var(--brand); color: #fff;
+  font-weight: 700; font-size: 0.85rem;
+}
+
+.who { display: flex; flex-direction: column; line-height: 1.25; small { color: var(--muted); } }
+
+button {
+  padding: 0.55rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text); font: inherit; font-weight: 600; cursor: pointer;
+
+  &:hover { border-color: var(--teal); color: var(--teal); }
+}
+
+@media (max-width: 640px) { .title, .who { display: none; } }

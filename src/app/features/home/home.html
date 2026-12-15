@@ -1,3 +1,40 @@
-<h1>Welcome, {{ user()?.first_name || user()?.username }}</h1>
-<p>Signed in as {{ user()?.role }}</p>
-<button type="button" (click)="logout()">Sign out</button>
+<section class="welcome">
+  <div>
+    <h1>{{ greeting() }}, {{ name() }}</h1>
+    <p>{{ today | date: 'EEEE, d MMMM y' }} · {{ roleLabel() }}</p>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Patient journey</h2>
+  <p class="hint">
+    @if (activeStation() >= 0) {
+      You work at {{ stations[activeStation()] }}.
+    } @else {
+      You can see every station.
+    }
+  </p>
+
+  <ol class="track">
+    @for (station of stations; track station; let i = $index) {
+      <li [class.you]="i === activeStation()">
+        <span class="dot">{{ i + 1 }}</span>
+        <span class="label">{{ station }}</span>
+      </li>
+    }
+  </ol>
+</section>
+
+@if (shortcuts().length) {
+  <section class="shortcuts">
+    <h2>Quick access</h2>
+    <div class="grid">
+      @for (item of shortcuts(); track item.path) {
+        <a [routerLink]="item.path">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon" /></svg>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </div>
+  </section>
+}

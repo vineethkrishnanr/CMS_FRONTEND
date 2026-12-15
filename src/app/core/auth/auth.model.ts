@@ -1,5 +1,12 @@
 export type Role = 'ADMINISTRATOR' | 'RECEPTIONIST' | 'DOCTOR' | 'LAB_TECHNICIAN' | 'PHARMACIST';
 
+export const ROLE_LABELS: Record<Role, string> = {
+  ADMINISTRATOR: 'Administrator',
+  RECEPTIONIST: 'Receptionist',
+  DOCTOR: 'Doctor',
+  LAB_TECHNICIAN: 'Lab technician',
+  PHARMACIST: 'Pharmacist',
+};
 export interface User {
   id: number;
   username: string;

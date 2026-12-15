@@ -1,1 +1,9 @@
-<p>main-layout works!</p>
+<app-sidebar [role]="user()?.role ?? null" />
+
+<div class="content">
+  <app-navbar [user]="user()" (signOut)="logout()" />
+
+  <main>
+    <router-outlet />
+  </main>
+</div>

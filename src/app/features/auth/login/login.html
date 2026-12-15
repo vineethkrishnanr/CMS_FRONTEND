@@ -1,19 +1,21 @@
 <main class="login">
-  <section class="brand">
-    <h1>CarePoint Clinic</h1>
-    <p>One visit, four stations, one record.</p>
+  <section class="hero">
+    <span class="mark">CMS</span>
+    <h1>Clinic Management System</h1>
+    <p>Appointments, billing, laboratory and pharmacy, connected in one place.</p>
 
-    <ol class="journey">
-      <li>Reception</li>
-      <li>Doctor</li>
-      <li>Laboratory</li>
-      <li>Pharmacy</li>
+    <ol class="journey" aria-label="Patient journey">
+      <li><span>1</span>Reception</li>
+      <li><span>2</span>Doctor</li>
+      <li><span>3</span>Laboratory</li>
+      <li><span>4</span>Pharmacy</li>
     </ol>
   </section>
 
   <section class="panel">
     <form [formGroup]="form" (ngSubmit)="submit()">
-      <h2>Staff sign in</h2>
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to continue to CMS.</p>
 
       <label for="username">Username</label>
       <input id="username" formControlName="username" autocomplete="username" />
