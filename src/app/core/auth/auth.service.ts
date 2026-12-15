@@ -24,6 +24,14 @@ export class AuthService {
       );
   }
 
+  refreshToken(): Observable<{ access: string }> {
+    return this.http
+      .post<{ access: string }>(`${environment.apiUrl}/auth/token/refresh/`, {
+        refresh: this.tokens.getRefreshToken(),
+      })
+      .pipe(tap((response) => this.tokens.saveAccessToken(response.access)));
+  }
+
   logout(): void {
     this.tokens.clear();
     this.user.set(null);

@@ -13,6 +13,10 @@ export class TokenService {
     return localStorage.getItem('access');
   }
 
+  saveAccessToken(access: string): void {
+  localStorage.setItem('access', access);
+  }
+
   getRefreshToken(): string | null {
     return localStorage.getItem('refresh');
   }
