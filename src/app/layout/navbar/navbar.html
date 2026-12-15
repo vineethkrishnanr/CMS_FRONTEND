@@ -1,1 +1,14 @@
-<p>navbar works!</p>
+<header>
+  <span class="title">Clinic Management System</span>
+
+  <div class="actions">
+    <a class="user" routerLink="/account/profile">
+      <span class="avatar">{{ initials() }}</span>
+      <span class="who">
+        <strong>{{ name() }}</strong>
+        <small>{{ roleLabel() }}</small>
+      </span>
+    </a>
+    <button type="button" (click)="signOut.emit()">Sign out</button>
+  </div>
+</header>

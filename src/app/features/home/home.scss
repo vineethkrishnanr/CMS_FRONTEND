@@ -1,0 +1,68 @@
+:host { display: block; max-width: 1000px; }
+
+.welcome {
+  padding: 2rem; border-radius: var(--radius);
+  background: radial-gradient(circle at 90% 0%, rgb(14 165 160 / 55%), transparent 55%), var(--ink);
+  color: #fff;
+
+  h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.01em; }
+  p { margin: 0.4rem 0 0; color: #bdd0dc; }
+}
+
+.panel {
+  margin-top: 1.5rem; padding: 1.75rem 2rem 2rem;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); box-shadow: var(--shadow);
+
+  h2 { margin: 0; font-size: 1.15rem; }
+}
+
+.hint { margin: 0.3rem 0 1.5rem; color: var(--muted); }
+
+// The journey track: the user's own station is filled in
+.track {
+  display: flex; justify-content: space-between; margin: 0; padding: 0; list-style: none;
+
+  li {
+    position: relative; flex: 1; display: flex; flex-direction: column;
+    align-items: center; gap: 0.6rem; color: var(--muted); font-weight: 600;
+
+    &:not(:last-child)::after {
+      content: ''; position: absolute; top: 19px;
+      left: calc(50% + 28px); right: calc(-50% + 28px); height: 2px; background: var(--border);
+    }
+  }
+
+  .dot {
+    display: grid; place-items: center; width: 40px; height: 40px;
+    border: 2px solid var(--border); border-radius: 50%; background: var(--surface);
+  }
+
+  .you {
+    color: var(--text);
+
+    .dot {
+      border-color: transparent; background: var(--brand); color: #fff;
+      box-shadow: 0 0 0 6px rgb(14 165 160 / 18%);
+    }
+  }
+}
+
+.shortcuts { margin-top: 2rem; h2 { margin: 0 0 1rem; font-size: 1.15rem; } }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+
+.grid a {
+  display: flex; align-items: center; gap: 0.9rem; padding: 1.1rem 1.25rem;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font-weight: 700; text-decoration: none;
+
+  &:hover { border-color: var(--teal); box-shadow: var(--shadow); }
+
+  svg {
+    flex: none; width: 40px; height: 40px; padding: 9px; border-radius: 12px;
+    background: #e5f5f4; fill: none; stroke: var(--teal);
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+}
+
+@media (max-width: 640px) { .track .label { font-size: 0.75rem; } }

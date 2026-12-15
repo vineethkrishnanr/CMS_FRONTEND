@@ -1,21 +1,37 @@
-import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Role, ROLE_LABELS } from '../../core/auth/auth.model';
 import { AuthService } from '../../core/auth/auth.service';
+import { MENU } from '../../layout/sidebar/menu';
+
+// Which station of the patient journey each role works at
+const STATION: Record<Role, number> = {
+  RECEPTIONIST: 0,
+  DOCTOR: 1,
+  LAB_TECHNICIAN: 2,
+  PHARMACIST: 3,
+  ADMINISTRATOR: -1,
+};
 
 @Component({
-  imports: [],
   selector: 'app-home',
-  styleUrl: './home.scss',
+  imports: [DatePipe, RouterLink],
   templateUrl: './home.html',
+  styleUrl: './home.scss',
 })
 export class Home {
-  private auth = inject(AuthService);
-  private router = inject(Router);
+  user = inject(AuthService).currentUser;
+  today = new Date();
+  stations = ['Reception', 'Doctor', 'Laboratory', 'Pharmacy'];
 
-  user = this.auth.currentUser;
+  greeting = computed(() => {
+    const hour = this.today.getHours();
+    return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  });
 
-  logout(): void {
-    this.auth.logout();
-    this.router.navigate(['/login']);
-  }
+  name = computed(() => this.user()?.first_name || this.user()?.username);
+  roleLabel = computed(() => (this.user() ? ROLE_LABELS[this.user()!.role] : ''));
+  activeStation = computed(() => (this.user() ? STATION[this.user()!.role] : -1));
+  shortcuts = computed(() => (this.user() ? MENU[this.user()!.role] : []));
 }

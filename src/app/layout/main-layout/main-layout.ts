@@ -1,9 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Router, RouterOutlet } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
+import { Navbar } from '../navbar/navbar';
+import { Sidebar } from '../sidebar/sidebar';
 
 @Component({
-  imports: [],
   selector: 'app-main-layout',
-  styleUrl: './main-layout.scss',
+  imports: [RouterOutlet, Navbar, Sidebar],
   templateUrl: './main-layout.html',
+  styleUrl: './main-layout.scss',
 })
-export class MainLayout {}
+export class MainLayout {
+  private auth = inject(AuthService);
+  private router = inject(Router);
+
+  user = this.auth.currentUser;
+
+  logout(): void {
+    this.auth.logout();
+    this.router.navigate(['/login']);
+  }
+}
