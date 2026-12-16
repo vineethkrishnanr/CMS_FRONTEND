@@ -1,1 +1,101 @@
-<p>user-form works!</p>
+<app-page-header
+  [title]="isEdit ? 'Edit staff member' : 'Add staff member'"
+  [subtitle]="isEdit ? 'Username and role cannot be changed.' : 'Create a sign-in account for a team member.'"
+>
+  <a class="btn" routerLink="/admin/users">Back to staff</a>
+</app-page-header>
+
+@if (loading()) {
+  <app-loader message="Loading staff member…" />
+} @else if (loadError()) {
+  <div class="state">{{ loadError() }}</div>
+} @else {
+  <form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="first_name">First name</label>
+      <input id="first_name" class="input" formControlName="first_name" />
+      @if (errorOf('first_name'); as msg) {
+        <small>{{ msg }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="last_name">Last name</label>
+      <input id="last_name" class="input" formControlName="last_name" />
+      @if (errorOf('last_name'); as msg) {
+        <small>{{ msg }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="username">Username</label>
+      <input id="username" class="input" formControlName="username" autocomplete="off" />
+      @if (errorOf('username'); as msg) {
+        <small>{{ msg }}</small>
+      }
+    </div>
+
+    @if (!isEdit) {
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" class="input" type="password" formControlName="password" autocomplete="new-password" />
+        @if (errorOf('password'); as msg) {
+          <small>{{ msg }}</small>
+        } @else {
+          <span class="hint">At least 8 characters, not too common.</span>
+        }
+      </div>
+    }
+
+    <div class="field">
+      <label for="role">Role</label>
+      <select id="role" class="input" formControlName="role">
+        <option value="">Select a role</option>
+        @for (role of roles; track role) {
+          <option [value]="role">{{ roleLabels[role] }}</option>
+        }
+      </select>
+      @if (errorOf('role'); as msg) {
+        <small>{{ msg }}</small>
+      }
+    </div>
+
+    @if (isDoctor()) {
+      <div class="field">
+        <label for="fee">Consultation fee (₹)</label>
+        <input id="fee" class="input" type="number" min="0" formControlName="consultation_fee" />
+        @if (errorOf('consultation_fee'); as msg) {
+          <small>{{ msg }}</small>
+        }
+      </div>
+    }
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" class="input" type="email" formControlName="email" />
+      @if (errorOf('email'); as msg) {
+        <small>{{ msg }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="phone">Phone</label>
+      <input id="phone" class="input" formControlName="phone" />
+      @if (errorOf('phone'); as msg) {
+        <small>{{ msg }}</small>
+      }
+    </div>
+
+    <div class="field wide">
+      <label for="address">Address</label>
+      <textarea id="address" class="input" rows="3" formControlName="address"></textarea>
+    </div>
+
+    <div class="actions wide">
+      <a class="btn" routerLink="/admin/users">Cancel</a>
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : isEdit ? 'Save changes' : 'Create staff member' }}
+      </button>
+    </div>
+  </form>
+}

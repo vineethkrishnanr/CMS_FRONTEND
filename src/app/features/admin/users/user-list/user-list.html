@@ -1,4 +1,6 @@
-<app-page-header title="Staff" subtitle="All clinic staff accounts" />
+<app-page-header title="Staff" subtitle="All clinic staff accounts">
+  <a class="btn btn-primary" routerLink="/admin/users/new">Add staff</a>
+</app-page-header>
 
 <form class="toolbar" [formGroup]="filters">
   <input
@@ -43,6 +45,7 @@
           <th>Phone</th>
           <th>Status</th>
           <th>Last sign in</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -62,9 +65,40 @@
               />
             </td>
             <td>{{ user.last_login ? (user.last_login | date: 'd MMM y, h:mm a') : 'Never' }}</td>
+            <td class="row-actions">
+              <a class="btn btn-sm" [routerLink]="['/admin/users', user.id, 'edit']">Edit</a>
+              <button type="button" class="btn btn-sm" (click)="resetting.set(user)">
+                Reset password
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm"
+                [class.btn-danger]="user.is_active"
+                (click)="pending.set(user)"
+              >
+                {{ user.is_active ? 'Deactivate' : 'Activate' }}
+              </button>
+            </td>
           </tr>
         }
       </tbody>
     </table>
   }
 </section>
+
+@if (pending(); as user) {
+  <app-confirm-dialog
+    [title]="user.is_active ? 'Deactivate account?' : 'Activate account?'"
+    [message]="
+      user.is_active
+        ? fullName(user) + ' will no longer be able to sign in.'
+        : fullName(user) + ' will be able to sign in again.'
+    "
+    [confirmLabel]="user.is_active ? 'Deactivate' : 'Activate'"
+    (confirmed)="confirmToggle()"
+    (cancelled)="pending.set(null)"
+  />
+}
+@if (resetting(); as user) {
+  <app-reset-password [user]="user" (closed)="resetting.set(null)" />
+}

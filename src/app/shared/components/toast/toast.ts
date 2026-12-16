@@ -1,9 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { ToastService } from './toast.service';
 
 @Component({
-  imports: [],
   selector: 'app-toast',
-  styleUrl: './toast.scss',
+  imports: [],
   templateUrl: './toast.html',
+  styleUrl: './toast.scss',
 })
-export class Toast {}
+export class Toast {
+  toasts = inject(ToastService);
+}

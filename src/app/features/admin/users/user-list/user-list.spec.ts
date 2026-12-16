@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { StaffUser } from '../../models/admin.model';
 import { UserList } from './user-list';
+import { provideRouter } from '@angular/router';
 
 const anu: StaffUser = {
   id: 1,
@@ -28,7 +29,7 @@ describe('UserList', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [UserList],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     http = TestBed.inject(HttpTestingController);
