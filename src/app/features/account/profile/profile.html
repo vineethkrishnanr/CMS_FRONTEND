@@ -1,1 +1,57 @@
-<p>profile works!</p>
+<app-page-header title="My profile" subtitle="Your account details">
+  <a class="btn" routerLink="/account/change-password">Change password</a>
+</app-page-header>
+
+@if (loading()) {
+  <app-loader message="Loading your profile…" />
+} @else if (error()) {
+  <div class="state">
+    <p>{{ error() }}</p>
+    <button type="button" class="btn" (click)="load()">Try again</button>
+  </div>
+} @else if (me(); as p) {
+  <section class="card">
+    <div class="identity">
+      <span class="avatar">{{ initials() }}</span>
+      <div>
+        <h2>{{ fullName() }}</h2>
+        <span class="role">{{ roleLabel() }}</span>
+      </div>
+    </div>
+
+    <dl>
+      <div>
+        <dt>Username</dt>
+        <dd>{{ p.username }}</dd>
+      </div>
+      <div>
+        <dt>Email</dt>
+        <dd>{{ p.email || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Phone</dt>
+        <dd>{{ p.phone || '—' }}</dd>
+      </div>
+      @if (p.consultation_fee) {
+        <div>
+          <dt>Consultation fee</dt>
+          <dd>₹{{ p.consultation_fee }}</dd>
+        </div>
+      }
+      <div class="wide">
+        <dt>Address</dt>
+        <dd>{{ p.address || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Member since</dt>
+        <dd>{{ p.date_joined | date: 'd MMM y' }}</dd>
+      </div>
+      <div>
+        <dt>Last sign in</dt>
+        <dd>{{ p.last_login ? (p.last_login | date: 'd MMM y, h:mm a') : 'This is your first sign in' }}</dd>
+      </div>
+    </dl>
+
+    <p class="note">To change your name, email or phone, ask an administrator.</p>
+  </section>
+}

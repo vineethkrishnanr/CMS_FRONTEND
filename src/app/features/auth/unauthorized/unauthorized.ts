@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [],
   selector: 'app-unauthorized',
-  styleUrl: './unauthorized.scss',
+  imports: [RouterLink],
   templateUrl: './unauthorized.html',
+  styleUrl: './unauthorized.scss',
 })
 export class Unauthorized {}
