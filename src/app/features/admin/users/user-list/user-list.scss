@@ -6,3 +6,9 @@ small {
 .state p {
   margin: 0 0 1rem;
 }
+
+.row-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}

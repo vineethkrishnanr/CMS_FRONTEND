@@ -1,1 +1,8 @@
-<p>toast works!</p>
+<div class="stack" aria-live="polite">
+  @for (toast of toasts.messages(); track toast.id) {
+    <div class="toast" [class.error]="toast.type === 'error'">
+      <span>{{ toast.text }}</span>
+      <button type="button" aria-label="Dismiss" (click)="toasts.dismiss(toast.id)">×</button>
+    </div>
+  }
+</div>

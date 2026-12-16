@@ -25,7 +25,9 @@
 }
 
 .btn {
+  display: inline-block;
   padding: 0.6rem 1.1rem;
+  text-decoration: none;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
@@ -48,5 +50,19 @@
   &:hover {
     color: #fff;
     filter: brightness(1.06);
+  }
+}
+
+.btn-sm {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.btn-danger {
+  color: var(--danger);
+
+  &:hover {
+    border-color: var(--danger);
+    color: var(--danger);
   }
 }

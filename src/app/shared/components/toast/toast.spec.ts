@@ -1,21 +1,24 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Toast } from './toast';
+import { TestBed } from '@angular/core/testing';
+import { ToastService } from './toast.service';
 
-describe('Toast', () => {
-  let component: Toast;
-  let fixture: ComponentFixture<Toast>;
+describe('ToastService', () => {
+  let service: ToastService;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Toast],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(Toast);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
+  beforeEach(() => {
+    service = TestBed.inject(ToastService);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('adds a message', () => {
+    service.success('Saved');
+
+    expect(service.messages().length).toBe(1);
+    expect(service.messages()[0]).toMatchObject({ text: 'Saved', type: 'success' });
+  });
+
+  it('removes a dismissed message', () => {
+    service.error('Failed');
+    service.dismiss(service.messages()[0].id);
+
+    expect(service.messages().length).toBe(0);
   });
 });

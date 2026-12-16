@@ -3,10 +3,11 @@ import { Router, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { Navbar } from '../navbar/navbar';
 import { Sidebar } from '../sidebar/sidebar';
+import { Toast } from '../../shared/components/toast/toast';
 
 @Component({
   selector: 'app-main-layout',
-  imports: [RouterOutlet, Navbar, Sidebar],
+  imports: [RouterOutlet, Navbar, Sidebar, Toast],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.scss',
 })

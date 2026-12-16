@@ -1,1 +1,64 @@
-<p>audit-logs works!</p>
+<app-page-header title="Audit logs" subtitle="Who did what, newest first" />
+
+<form class="toolbar" [formGroup]="filters">
+  <input
+    class="input"
+    type="search"
+    placeholder="Search actions, e.g. password"
+    aria-label="Search actions"
+    formControlName="search"
+  />
+
+  <label class="date">
+    From
+    <input class="input" type="date" formControlName="date_from" />
+  </label>
+
+  <label class="date">
+    To
+    <input class="input" type="date" formControlName="date_to" />
+  </label>
+</form>
+
+<section class="table-card">
+  @if (loading()) {
+    <app-loader message="Loading activity…" />
+  } @else if (error()) {
+    <div class="state">
+      <p>{{ error() }}</p>
+      <button type="button" class="btn" (click)="retry()">Try again</button>
+    </div>
+  } @else if (logs().length === 0) {
+    <div class="state">No activity matches your search.</div>
+  } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>User</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (log of visible(); track log.id) {
+          <tr>
+            <td class="when">{{ log.log_time | date: 'd MMM y, h:mm:ss a' }}</td>
+            <td>
+              <strong>{{ log.username }}</strong>
+              <small>{{ roleLabels[log.role] }}</small>
+            </td>
+            <td>{{ log.action }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (logs().length > visible().length) {
+      <div class="more">
+        <button type="button" class="btn" (click)="showMore()">
+          Show more ({{ visible().length }} of {{ logs().length }})
+        </button>
+      </div>
+    }
+  }
+</section>

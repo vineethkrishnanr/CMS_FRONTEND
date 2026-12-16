@@ -1,1 +1,41 @@
-<p>admin-dashboard works!</p>
+<app-page-header title="Dashboard" subtitle="How the clinic is doing today" />
+
+@if (loading()) {
+  <app-loader message="Loading dashboard…" />
+} @else if (error()) {
+  <div class="state">
+    <p>{{ error() }}</p>
+    <button type="button" class="btn" (click)="load()">Try again</button>
+  </div>
+} @else if (stats(); as s) {
+  <section class="stats">
+    <article>
+      <span class="value">{{ s.total_patients }}</span>
+      <span class="label">Registered patients</span>
+    </article>
+    <article>
+      <span class="value">{{ s.appointments_today }}</span>
+      <span class="label">Appointments today</span>
+    </article>
+    <article>
+      <span class="value">{{ s.audit_events_today }}</span>
+      <span class="label">Activity events today</span>
+    </article>
+    <article>
+      <span class="value">{{ s.inactive_staff }}</span>
+      <span class="label">Inactive staff accounts</span>
+    </article>
+  </section>
+
+  <section class="panel">
+    <h2>Active staff by role</h2>
+
+    @for (row of roleRows(); track row.label) {
+      <div class="bar-row">
+        <span class="name">{{ row.label }}</span>
+        <div class="bar"><div class="fill" [style.width.%]="row.percent"></div></div>
+        <strong>{{ row.count }}</strong>
+      </div>
+    }
+  </section>
+}

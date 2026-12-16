@@ -1,0 +1,38 @@
+.stack {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 260px;
+  padding: 0.85rem 1rem;
+  border-left: 4px solid var(--teal);
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: #fff;
+  box-shadow: var(--shadow);
+
+  &.error {
+    border-left-color: #ef6b6b;
+  }
+
+  span {
+    flex: 1;
+  }
+
+  button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+}
