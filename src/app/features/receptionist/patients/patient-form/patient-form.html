@@ -1,1 +1,81 @@
-<p>patient-form works!</p>
+<app-page-header
+  [title]="isEdit ? 'Edit patient' : 'Register patient'"
+  [subtitle]="isEdit ? 'Update this patient\'s details.' : 'Add a new patient to the clinic records.'"
+>
+  <a class="btn" routerLink="/reception/patients">Back to patients</a>
+</app-page-header>
+
+@if (loading()) {
+  <app-loader message="Loading patient…" />
+} @else if (loadError()) {
+  <div class="state">{{ loadError() }}</div>
+} @else {
+  <form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field wide">
+      <label for="name">Full name</label>
+      <input id="name" class="input" formControlName="name" autocomplete="off" />
+      @if (errorOf('name'); as msg) {
+        <small>{{ msg }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="dob">Date of birth</label>
+      <input id="dob" class="input" type="date" [max]="today" formControlName="dob" />
+      @if (errorOf('dob'); as msg) {
+        <small>{{ msg }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="gender">Gender</label>
+      <select id="gender" class="input" formControlName="gender">
+        <option value="">Select</option>
+        @for (gender of genders; track gender) {
+          <option [value]="gender">{{ gender }}</option>
+        }
+      </select>
+      @if (errorOf('gender'); as msg) {
+        <small>{{ msg }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="phone">Phone</label>
+      <input id="phone" class="input" type="tel" formControlName="phone" autocomplete="off" />
+      @if (errorOf('phone'); as msg) {
+        <small>{{ msg }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="blood_group">Blood group</label>
+      <select id="blood_group" class="input" formControlName="blood_group">
+        <option value="">Unknown</option>
+        @for (group of bloodGroups; track group) {
+          <option [value]="group">{{ group }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field wide">
+      <label for="email">Email (optional)</label>
+      <input id="email" class="input" type="email" formControlName="email" />
+      @if (errorOf('email'); as msg) {
+        <small>{{ msg }}</small>
+      }
+    </div>
+
+    <div class="field wide">
+      <label for="address">Address (optional)</label>
+      <textarea id="address" class="input" rows="3" formControlName="address"></textarea>
+    </div>
+
+    <div class="actions wide">
+      <a class="btn" routerLink="/reception/patients">Cancel</a>
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : isEdit ? 'Save changes' : 'Register patient' }}
+      </button>
+    </div>
+  </form>
+}
