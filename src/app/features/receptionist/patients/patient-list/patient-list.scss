@@ -1,0 +1,39 @@
+.toolbar .input {
+  flex: 1 1 320px;
+}
+
+small {
+  display: block;
+  color: var(--muted);
+}
+
+.id {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.name {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--teal);
+  }
+}
+
+.state p {
+  margin: 0 0 1rem;
+}
+
+.row-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.more {
+  padding: 1rem;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}

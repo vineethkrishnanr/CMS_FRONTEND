@@ -1,1 +1,51 @@
-<p>patient-detail works!</p>
+<app-page-header title="Patient record" subtitle="Details and contact information">
+  <a class="btn" routerLink="/reception/patients">Back to patients</a>
+  @if (patient(); as p) {
+    <a class="btn btn-primary" [routerLink]="['/reception/patients', p.patient_id, 'edit']">Edit details</a>
+  }
+</app-page-header>
+
+@if (loading()) {
+  <app-loader message="Loading patient…" />
+} @else if (error()) {
+  <div class="state">
+    <p>{{ error() }}</p>
+    <button type="button" class="btn" (click)="load()">Try again</button>
+  </div>
+} @else if (patient(); as p) {
+  <section class="card">
+    <div class="identity">
+      <span class="avatar">{{ initials() }}</span>
+      <div>
+        <h2>{{ p.name }}</h2>
+        <span class="meta">Patient #{{ p.patient_id }} · {{ age() }} years · {{ p.gender }}</span>
+      </div>
+      @if (p.blood_group) {
+        <span class="blood">{{ p.blood_group }}</span>
+      }
+    </div>
+
+    <dl>
+      <div>
+        <dt>Date of birth</dt>
+        <dd>{{ p.dob | date: 'd MMM y' }}</dd>
+      </div>
+      <div>
+        <dt>Phone</dt>
+        <dd>{{ p.phone }}</dd>
+      </div>
+      <div>
+        <dt>Email</dt>
+        <dd>{{ p.email || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Registered on</dt>
+        <dd>{{ p.created_at | date: 'd MMM y' }}</dd>
+      </div>
+      <div class="wide">
+        <dt>Address</dt>
+        <dd>{{ p.address || '—' }}</dd>
+      </div>
+    </dl>
+  </section>
+}
