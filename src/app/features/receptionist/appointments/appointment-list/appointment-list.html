@@ -71,6 +71,11 @@
             </td>
             <td class="row-actions">
               @if (a.status === 'PENDING_PAYMENT') {
+                @if (a.consultation_bill_id) {
+                  <a class="btn btn-sm btn-primary" [routerLink]="['/reception/bills', a.consultation_bill_id]">
+                    Collect payment
+                  </a>
+                }
                 <button type="button" class="btn btn-sm btn-danger" (click)="pending.set(a)">Cancel</button>
               }
             </td>

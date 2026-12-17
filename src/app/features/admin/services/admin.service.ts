@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { toParams } from '../../../shared/utils/http-params';
 import {
   AuditFilters,
   AuditLog,
@@ -17,19 +18,8 @@ export class AdminService {
   private http = inject(HttpClient);
   private url = `${environment.apiUrl}/admin`;
 
-  // Turns { search: 'anu', role: '' } into ?search=anu (empty values are skipped)
-  private toParams(filters: object): HttpParams {
-    let params = new HttpParams();
-    for (const [key, value] of Object.entries(filters)) {
-      if (value) {
-        params = params.set(key, value);
-      }
-    }
-    return params;
-  }
-
   getUsers(filters: StaffFilters = {}): Observable<StaffUser[]> {
-    return this.http.get<StaffUser[]>(`${this.url}/users/`, { params: this.toParams(filters) });
+    return this.http.get<StaffUser[]>(`${this.url}/users/`, { params: toParams(filters) });
   }
 
   getUser(id: number): Observable<StaffUser> {
@@ -60,6 +50,6 @@ export class AdminService {
   }
 
   getAuditLogs(filters: AuditFilters = {}): Observable<AuditLog[]> {
-    return this.http.get<AuditLog[]>(`${this.url}/audit-logs/`, { params: this.toParams(filters) });
+    return this.http.get<AuditLog[]>(`${this.url}/audit-logs/`, { params: toParams(filters) });
   }
 }

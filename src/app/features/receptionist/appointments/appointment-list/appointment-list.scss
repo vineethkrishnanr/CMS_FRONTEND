@@ -26,7 +26,9 @@ small {
 }
 
 .row-actions {
-  text-align: right;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
 }
 
 .more {

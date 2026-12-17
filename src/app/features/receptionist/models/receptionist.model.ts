@@ -80,3 +80,73 @@ export const STATUS_DISPLAY: Record<
   COMPLETED: { label: 'Completed', tone: 'success' },
   CANCELLED: { label: 'Cancelled', tone: 'neutral' },
 };
+export type BillStatus = 'PENDING' | 'PARTIALLY_PAID' | 'PAID' | 'CANCELLED';
+export type BillType = 'CONSULTATION' | 'SERVICES';
+export type PaymentMethod = 'CASH' | 'CARD' | 'UPI' | 'BANK_TRANSFER';
+
+export interface BillItem {
+  bill_item_id: number;
+  item_type: 'CONSULTATION' | 'LAB' | 'MEDICINE';
+  description: string;
+  quantity: number;
+  unit_price: string;
+  line_total: string;
+}
+
+export interface Payment {
+  payment_id: number;
+  amount: string;
+  payment_method: PaymentMethod;
+  transaction_reference: string;
+  status: string;
+  paid_at: string | null;
+  received_by_name: string;
+}
+
+export interface Bill {
+  bill_id: number;
+  appointment: number;
+  bill_type: BillType;
+  patient: number;
+  patient_name: string;
+  bill_date: string;
+  total_amount: string;
+  status: BillStatus;
+  amount_paid: number; // worked out by Django, so it arrives as a number
+  balance_due: number;
+  items: BillItem[];
+  payments: Payment[];
+}
+
+export interface BillFilters {
+  status?: string;
+  bill_type?: string;
+}
+
+export interface PaymentInput {
+  amount: number;
+  payment_method: PaymentMethod;
+  transaction_reference: string;
+}
+
+export const BILL_STATUS_DISPLAY: Record<
+  BillStatus,
+  { label: string; tone: 'success' | 'danger' | 'warning' | 'info' | 'neutral' }
+> = {
+  PENDING: { label: 'Pending', tone: 'warning' },
+  PARTIALLY_PAID: { label: 'Partially paid', tone: 'info' },
+  PAID: { label: 'Paid', tone: 'success' },
+  CANCELLED: { label: 'Cancelled', tone: 'neutral' },
+};
+
+export const BILL_TYPE_LABELS: Record<BillType, string> = {
+  CONSULTATION: 'Consultation',
+  SERVICES: 'Lab and medicine',
+};
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  CASH: 'Cash',
+  CARD: 'Card',
+  UPI: 'UPI',
+  BANK_TRANSFER: 'Bank transfer',
+};

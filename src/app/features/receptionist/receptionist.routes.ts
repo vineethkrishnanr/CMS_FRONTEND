@@ -9,4 +9,5 @@ export const RECEPTIONIST_ROUTES: Routes = [
   { path: 'patients/:id', loadComponent: () => import('./patients/patient-detail/patient-detail').then((m) => m.PatientDetail) },
   { path: 'patients/:id/edit', loadComponent: () => import('./patients/patient-form/patient-form').then((m) => m.PatientForm) },
   { path: 'bills', loadComponent: () => import('./billing/bill-list/bill-list').then((m) => m.BillList) },
+  { path: 'bills/:id', loadComponent: () => import('./billing/bill-detail/bill-detail').then((m) => m.BillDetail) },
 ];
