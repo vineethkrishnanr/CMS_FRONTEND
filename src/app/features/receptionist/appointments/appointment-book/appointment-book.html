@@ -1,1 +1,149 @@
-<p>appointment-book works!</p>
+<app-page-header title="Book appointment" subtitle="Choose a patient, a doctor and a time">
+  <a class="btn" routerLink="/reception/appointments">Back to appointments</a>
+</app-page-header>
+
+<form class="layout" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <section class="card">
+    <h2><span class="step">1</span> Patient</h2>
+
+    @if (patient(); as p) {
+      <div class="chosen">
+        <div>
+          <strong>{{ p.name }}</strong>
+          <small>Patient #{{ p.patient_id }} · {{ age(p.dob) }} yrs · {{ p.phone }}</small>
+        </div>
+        <button type="button" class="btn btn-sm" (click)="clearPatient()">Change</button>
+      </div>
+    } @else {
+      <input
+        class="input"
+        type="search"
+        placeholder="Search by name, phone or patient ID"
+        aria-label="Search patients"
+        [formControl]="patientSearch"
+        (keydown.enter)="$event.preventDefault()"
+      />
+
+      @if (matches().length) {
+        <ul class="matches">
+          @for (m of matches(); track m.patient_id) {
+            <li>
+              <button type="button" (click)="choose(m)">
+                <strong>{{ m.name }}</strong>
+                <small>#{{ m.patient_id }} · {{ age(m.dob) }} yrs · {{ m.phone }}</small>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else if (searchDone()) {
+        <p class="hint">
+          No patient found. <a routerLink="/reception/patients/new">Register a new patient</a>
+        </p>
+      }
+
+      @if (patientMissing()) {
+        <small class="error">Choose a patient first.</small>
+      }
+    }
+  </section>
+
+  <section class="card">
+    <h2><span class="step">2</span> Doctor and time</h2>
+
+    <div class="row">
+      <div class="field">
+        <label for="doctor">Doctor</label>
+        <select id="doctor" class="input" formControlName="doctor">
+          <option value="">Select a doctor</option>
+          @for (doctor of doctors(); track doctor.id) {
+            <option [value]="doctor.id">{{ doctor.name }}</option>
+          }
+        </select>
+        @if (errorOf('doctor'); as msg) {
+          <small class="error">{{ msg }}</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="date">Date</label>
+        <input id="date" class="input" type="date" [min]="today" formControlName="date" />
+        @if (errorOf('date'); as msg) {
+          <small class="error">{{ msg }}</small>
+        }
+      </div>
+    </div>
+
+    <div class="times">
+      <span class="label">Time</span>
+
+      @if (slotsLoading()) {
+        <app-loader message="Checking the doctor's timetable…" />
+      } @else if (slotsError()) {
+        <p class="hint">{{ slotsError() }}</p>
+      } @else if (availability(); as a) {
+        <p class="hint">
+          {{ a.weekday }} · Consultation fee <strong>₹{{ a.consultation_fee }}</strong>
+        </p>
+
+        @if (a.slots.length) {
+          <p class="hint">{{ a.available_count }} of {{ a.slots.length }} slots are free.</p>
+          <div class="slots">
+            @for (slot of a.slots; track slot.start_time) {
+              <button
+                type="button"
+                class="slot"
+                [class.selected]="form.controls.start_time.value === slot.start_time"
+                [attr.aria-pressed]="form.controls.start_time.value === slot.start_time"
+                [disabled]="!slot.available"
+                (click)="pick(slot.start_time)"
+              >
+                {{ time(slot.start_time) }}
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="hint">
+            There is no timetable for {{ a.weekday }}. If this doctor has no weekly schedule set up
+            yet, you can type a time instead.
+          </p>
+          <input
+            class="input manual"
+            type="time"
+            aria-label="Appointment time"
+            [value]="form.controls.start_time.value.slice(0, 5)"
+            (input)="setManualTime($event)"
+          />
+        }
+      } @else {
+        <p class="hint">Choose a doctor and a date to see the available times.</p>
+      }
+
+      @if (timeError(); as msg) {
+        <small class="error">{{ msg }}</small>
+      }
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="type">Visit type</label>
+        <select id="type" class="input" formControlName="appointment_type">
+          @for (type of types; track type) {
+            <option [value]="type">{{ type }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="reason">Reason (optional)</label>
+      <textarea id="reason" class="input" rows="2" formControlName="reason"></textarea>
+    </div>
+  </section>
+
+  <div class="actions">
+    <a class="btn" routerLink="/reception/appointments">Cancel</a>
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Booking…' : 'Book appointment' }}
+    </button>
+  </div>
+</form>

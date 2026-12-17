@@ -1,4 +1,4 @@
-import { ageFrom, todayIso } from './dates';
+import { ageFrom, formatTime, todayIso } from './dates';
 
 describe('ageFrom', () => {
   const today = new Date(2026, 11, 15); // 15 December 2026
@@ -19,5 +19,21 @@ describe('ageFrom', () => {
 describe('todayIso', () => {
   it('returns a YYYY-MM-DD string', () => {
     expect(todayIso()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+describe('formatTime', () => {
+  it('shows morning and afternoon times', () => {
+    expect(formatTime('09:30:00')).toBe('9:30 AM');
+    expect(formatTime('15:45:00')).toBe('3:45 PM');
+  });
+
+  it('handles midnight and noon', () => {
+    expect(formatTime('00:05:00')).toBe('12:05 AM');
+    expect(formatTime('12:00:00')).toBe('12:00 PM');
+  });
+
+  it('accepts a time without seconds', () => {
+    expect(formatTime('08:15')).toBe('8:15 AM');
   });
 });

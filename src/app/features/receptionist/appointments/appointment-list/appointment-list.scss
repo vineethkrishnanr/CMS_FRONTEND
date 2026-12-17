@@ -1,0 +1,36 @@
+.date {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+small {
+  display: block;
+  color: var(--muted);
+}
+
+.name {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--teal);
+  }
+}
+
+.state p {
+  margin: 0 0 1rem;
+}
+
+.row-actions {
+  text-align: right;
+}
+
+.more {
+  padding: 1rem;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}

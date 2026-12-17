@@ -1,7 +1,10 @@
 <app-page-header title="Patient record" subtitle="Details and contact information">
   <a class="btn" routerLink="/reception/patients">Back to patients</a>
   @if (patient(); as p) {
-    <a class="btn btn-primary" [routerLink]="['/reception/patients', p.patient_id, 'edit']">Edit details</a>
+    <a class="btn" [routerLink]="['/reception/patients', p.patient_id, 'edit']">Edit details</a>
+    <a class="btn btn-primary" routerLink="/reception/appointments/new" [queryParams]="{ patient: p.patient_id }">
+      Book appointment
+    </a>
   }
 </app-page-header>
 
