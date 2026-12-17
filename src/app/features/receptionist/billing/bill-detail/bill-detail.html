@@ -1,1 +1,110 @@
-<p>bill-detail works!</p>
+<app-page-header [title]="bill() ? 'Bill #' + bill()!.bill_id : 'Bill'" subtitle="Items, payments and balance">
+  <span class="no-print actions">
+    <a class="btn" routerLink="/reception/bills">Back to billing</a>
+    @if (bill()) {
+      <button type="button" class="btn" (click)="print()">Print</button>
+    }
+  </span>
+</app-page-header>
+
+@if (loading()) {
+  <app-loader message="Loading bill…" />
+} @else if (error()) {
+  <div class="state">
+    <p>{{ error() }}</p>
+    <button type="button" class="btn" (click)="load()">Try again</button>
+  </div>
+} @else if (bill(); as b) {
+  <div class="layout">
+    <section class="card">
+      <div class="summary">
+        <div>
+          <span class="label">Patient</span>
+          <a class="name" [routerLink]="['/reception/patients', b.patient]">{{ b.patient_name }}</a>
+        </div>
+        <div>
+          <span class="label">Bill type</span>
+          <strong>{{ typeLabels[b.bill_type] }}</strong>
+        </div>
+        <div>
+          <span class="label">Date</span>
+          <strong>{{ b.bill_date | date: 'd MMM y, h:mm a' }}</strong>
+        </div>
+        <div>
+          <span class="label">Status</span>
+          <app-status-badge [label]="display[b.status].label" [tone]="display[b.status].tone" />
+        </div>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th class="num">Qty</th>
+            <th class="num">Price</th>
+            <th class="num">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of b.items; track item.bill_item_id) {
+            <tr>
+              <td>{{ item.description }}</td>
+              <td class="num">{{ item.quantity }}</td>
+              <td class="num">{{ item.unit_price | currency: 'INR' }}</td>
+              <td class="num">{{ item.line_total | currency: 'INR' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <dl class="totals">
+        <div>
+          <dt>Total</dt>
+          <dd>{{ b.total_amount | currency: 'INR' }}</dd>
+        </div>
+        <div>
+          <dt>Paid</dt>
+          <dd>{{ b.amount_paid | currency: 'INR' }}</dd>
+        </div>
+        <div class="balance">
+          <dt>Balance due</dt>
+          <dd>{{ b.balance_due | currency: 'INR' }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    @if (b.payments.length) {
+      <section class="card">
+        <h2>Payments received</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>When</th>
+              <th>Method</th>
+              <th>Reference</th>
+              <th>Received by</th>
+              <th class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of b.payments; track p.payment_id) {
+              <tr>
+                <td>{{ p.paid_at | date: 'd MMM y, h:mm a' }}</td>
+                <td>{{ methodLabels[p.payment_method] }}</td>
+                <td>{{ p.transaction_reference || '—' }}</td>
+                <td>{{ p.received_by_name }}</td>
+                <td class="num">{{ p.amount | currency: 'INR' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+
+    @if (needsPayment()) {
+      <div class="no-print">
+        <app-payment-form [bill]="b" (paid)="bill.set($event)" />
+      </div>
+    }
+  </div>
+}

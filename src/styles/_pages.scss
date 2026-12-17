@@ -29,3 +29,20 @@
     line-height: 1.6;
   }
 }
+// What gets printed (the Print button on a bill): hide the app frame, keep the page
+@media print {
+  app-sidebar,
+  app-navbar,
+  app-toast,
+  .no-print {
+    display: none !important;
+  }
+
+  app-main-layout {
+    display: block !important;
+  }
+
+  body {
+    background: #fff;
+  }
+}

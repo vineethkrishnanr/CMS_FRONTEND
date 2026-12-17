@@ -1,1 +1,109 @@
-<p>appointment-list works!</p>
+<app-page-header title="Appointments" subtitle="Today's queue, or look up any day">
+  <a class="btn btn-primary" routerLink="/reception/appointments/new">Book appointment</a>
+</app-page-header>
+
+<form class="toolbar" [formGroup]="filters">
+  <label class="date">
+    Date
+    <input class="input" type="date" formControlName="date" />
+  </label>
+  <button type="button" class="btn" (click)="setToday()">Today</button>
+  <button type="button" class="btn" (click)="showAllDates()">All dates</button>
+
+  <select class="input" aria-label="Filter by doctor" formControlName="doctor">
+    <option value="">All doctors</option>
+    @for (doctor of doctors(); track doctor.id) {
+      <option [value]="doctor.id">{{ doctor.name }}</option>
+    }
+  </select>
+
+  <select class="input" aria-label="Filter by status" formControlName="status">
+    <option value="">Any status</option>
+    @for (status of statuses; track status) {
+      <option [value]="status">{{ display[status].label }}</option>
+    }
+  </select>
+</form>
+
+<section class="table-card">
+  @if (loading()) {
+    <app-loader message="Loading appointments…" />
+  } @else if (error()) {
+    <div class="state">
+      <p>{{ error() }}</p>
+      <button type="button" class="btn" (click)="retry()">Try again</button>
+    </div>
+  } @else if (list().length === 0) {
+    <div class="state">No appointments match these filters.</div>
+  } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Patient</th>
+          <th>Doctor</th>
+          <th>Visit</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of visible(); track a.appointment_id) {
+          <tr>
+            <td>
+              <strong>{{ time(a.start_time) }}</strong>
+              <small>{{ a.date | date: 'd MMM y' }}</small>
+            </td>
+            <td>
+              <a class="name" [routerLink]="['/reception/patients', a.patient]">{{ a.patient_name }}</a>
+              <small>Patient #{{ a.patient }}</small>
+            </td>
+            <td>{{ a.doctor_name }}</td>
+            <td>
+              {{ a.appointment_type }}
+              <small>{{ a.reason || 'No reason given' }}</small>
+            </td>
+            <td>
+              <app-status-badge [label]="display[a.status].label" [tone]="display[a.status].tone" />
+              @if (a.token_number) {
+                <small>Token {{ a.token_number }}</small>
+              }
+            </td>
+            <td class="row-actions">
+              @if (a.status === 'PENDING_PAYMENT') {
+                @if (a.consultation_bill_id) {
+                  <a class="btn btn-sm btn-primary" [routerLink]="['/reception/bills', a.consultation_bill_id]">
+                    Collect payment
+                  </a>
+                }
+                <button type="button" class="btn btn-sm btn-danger" (click)="pending.set(a)">Cancel</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (list().length > visible().length) {
+      <div class="more">
+        <button type="button" class="btn" (click)="showMore()">
+          Show more ({{ visible().length }} of {{ list().length }})
+        </button>
+      </div>
+    }
+  }
+</section>
+
+@if (pending(); as a) {
+  <app-confirm-dialog
+    title="Cancel this appointment?"
+    [message]="
+      a.patient_name + ' with ' + a.doctor_name + ' at ' + time(a.start_time) +
+      '. The unpaid consultation bill will be cancelled too.'
+    "
+    confirmLabel="Yes, cancel it"
+    cancelLabel="Keep appointment"
+    (confirmed)="confirmCancel()"
+    (cancelled)="pending.set(null)"
+  />
+}

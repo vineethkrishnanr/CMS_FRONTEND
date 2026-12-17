@@ -10,6 +10,7 @@ export class ConfirmDialog {
   title = input('Are you sure?');
   message = input('');
   confirmLabel = input('Confirm');
+  cancelLabel = input('Cancel');
 
   confirmed = output<void>();
   cancelled = output<void>();
