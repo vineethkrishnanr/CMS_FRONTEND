@@ -1,0 +1,64 @@
+<app-page-header title="Consultations" subtitle="Everything you have seen, newest first">
+    <button type="button" class="btn" (click)="refresh()">Refresh</button>
+</app-page-header>
+
+<form class="toolbar" [formGroup]="filters">
+    <input class="input" type="search" placeholder="Search by patient, phone or diagnosis" [value]="search()"
+        (input)="onSearch($event)" />
+    <input class="input" type="date" aria-label="Filter by date" formControlName="date" />
+    <select class="input" aria-label="Filter by status" formControlName="finalized">
+        <option value="">All consultations</option>
+        <option value="false">In progress</option>
+        <option value="true">Finalized</option>
+    </select>
+    <button type="button" class="btn" (click)="clear()">Clear</button>
+</form>
+
+<section class="table-card">
+    @if (loading()) {
+    <app-loader message="Loading consultations…" />
+    } @else if (error()) {
+    <div class="state">
+        <p>{{ error() }}</p>
+        <button type="button" class="btn" (click)="refresh()">Try again</button>
+    </div>
+    } @else {
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Patient</th>
+                <th>Diagnosis</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (c of visible(); track c.consultation_id) {
+            <tr>
+                <td>{{ c.appointment_date | date: 'mediumDate' }}</td>
+                <td>
+                    <a class="name" [routerLink]="['/doctor/patients', c.patient.patient_id, 'history']">{{
+                        c.patient.name }}</a>
+                    <small>{{ age(c.patient.dob) }} yrs · {{ c.patient.gender }}</small>
+                </td>
+                <td>{{ c.diagnosis || '—' }}</td>
+                <td>
+                    <app-status-badge [label]="c.finalized ? 'Finalized' : 'In progress'"
+                        [tone]="c.finalized ? 'success' : 'warning'" />
+                </td>
+                <td class="row-actions">
+                    <a class="btn btn-sm btn-primary" [routerLink]="['/doctor/consultations', c.consultation_id]">
+                        {{ c.finalized ? 'View' : 'Continue' }}
+                    </a>
+                </td>
+            </tr>
+            } @empty {
+            <tr>
+                <td colspan="5" class="state">No consultations found.</td>
+            </tr>
+            }
+        </tbody>
+    </table>
+    }
+</section>

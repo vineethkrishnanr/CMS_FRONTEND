@@ -47,5 +47,8 @@ export const MENU: Record<Role, MenuItem[]> = {
     { label: 'Results', path: '/lab/results', icon: ICONS.flask },
     { label: 'Test list', path: '/lab/tests', icon: ICONS.list },
   ],
-  DOCTOR: [], // your teammate adds the doctor links here
+  DOCTOR: [
+    { label: 'Queue', path: '/doctor/queue', icon: ICONS.list },
+    { label: 'Consultations', path: '/doctor/consultations', icon: ICONS.clipboard },
+  ], // your teammate adds the doctor links here
 };

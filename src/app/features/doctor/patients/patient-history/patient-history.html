@@ -1,0 +1,76 @@
+<app-page-header title="Patient history" subtitle="Past visits, prescriptions and lab results">
+    <a class="btn" routerLink="/doctor/queue">Back to queue</a>
+</app-page-header>
+
+@if (loading()) {
+<app-loader message="Loading history…" />
+} @else if (error()) {
+<div class="state">
+    <p>{{ error() }}</p>
+    <button type="button" class="btn" (click)="load()">Try again</button>
+</div>
+} @else if (history(); as h) {
+<section class="panel banner">
+    <strong class="patient">{{ h.patient.name }}</strong>
+    <small>
+        {{ age(h.patient.dob) }} yrs · {{ h.patient.gender }}
+        @if (h.patient.blood_group) { · Blood group {{ h.patient.blood_group }} }
+        · {{ h.patient.phone }}
+    </small>
+</section>
+
+@for (c of h.consultations; track c.consultation_id) {
+<section class="panel">
+    <div class="panel-head">
+        <h2>{{ c.appointment_date | date: 'longDate' }}</h2>
+        <app-status-badge [label]="c.finalized ? 'Finalized' : 'In progress'"
+            [tone]="c.finalized ? 'success' : 'warning'" />
+    </div>
+
+    <dl>
+        <dt>Chief complaint</dt>
+        <dd>{{ c.chief_complaint || '—' }}</dd>
+        <dt>Examination</dt>
+        <dd>{{ c.examination || '—' }}</dd>
+        <dt>Diagnosis</dt>
+        <dd>{{ c.diagnosis || '—' }}</dd>
+        <dt>Treatment plan</dt>
+        <dd>{{ c.treatment_plan || '—' }}</dd>
+        @if (c.follow_up_date) {
+        <dt>Follow-up</dt>
+        <dd>{{ c.follow_up_date | date: 'mediumDate' }}</dd>
+        }
+    </dl>
+
+    @if (c.prescription_items.length) {
+    <h3>Medicines</h3>
+    <ul>
+        @for (item of c.prescription_items; track item.prescription_item_id) {
+        <li>
+            <strong>{{ item.medicine_name }} {{ item.strength }}</strong>
+            — {{ item.dosage }}, {{ item.frequency }}, {{ item.duration }}
+            <small>{{ text(item.status) }}</small>
+        </li>
+        }
+    </ul>
+    }
+
+    @if (c.lab_orders.length) {
+    <h3>Lab tests</h3>
+    <ul>
+        @for (order of c.lab_orders; track order.lab_order_id) {
+        <li>
+            <strong>{{ order.test_name }}</strong> — {{ text(order.status) }}
+            @if (order.result; as r) {
+            <small>Result: {{ r.result_value }} {{ r.unit }} @if (r.flag) { ({{ r.flag }}) } · Normal: {{
+                r.reference_range || '—' }}</small>
+            }
+        </li>
+        }
+    </ul>
+    }
+</section>
+} @empty {
+<div class="state">No past consultations for this patient.</div>
+}
+}
