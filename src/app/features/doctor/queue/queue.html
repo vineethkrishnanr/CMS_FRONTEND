@@ -1,0 +1,76 @@
+<app-page-header title="Patient queue" subtitle="Your patients in token order">
+    <button type="button" class="btn" (click)="refresh()">Refresh</button>
+</app-page-header>
+
+<form class="toolbar" [formGroup]="filters">
+    <label class="date">
+        Date
+        <input class="input" type="date" formControlName="date" />
+    </label>
+    <button type="button" class="btn" (click)="setToday()">Today</button>
+
+    <select class="input" aria-label="Filter by status" formControlName="status">
+        <option value="active">Waiting and in consultation</option>
+        <option value="all">All statuses</option>
+        <option value="COMPLETED">Completed</option>
+    </select>
+</form>
+
+<section class="table-card">
+    @if (loading()) {
+    <app-loader message="Loading queue…" />
+    } @else if (error()) {
+    <div class="state">
+        <p>{{ error() }}</p>
+        <button type="button" class="btn" (click)="refresh()">Try again</button>
+    </div>
+    } @else if (list().length === 0) {
+    <div class="state">No patients in the queue for this day.</div>
+    } @else {
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Token</th>
+                <th>Patient</th>
+                <th>Visit</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (item of list(); track item.token_id) {
+            <tr>
+                <td><strong class="token">{{ item.token_number }}</strong></td>
+                <td>
+                    <a class="name" [routerLink]="['/doctor/patients', item.patient.patient_id, 'history']">
+                        {{ item.patient.name }}
+                    </a>
+                    <small>{{ age(item.patient.dob) }} yrs · {{ item.patient.gender }}</small>
+                </td>
+                <td>
+                    {{ item.appointment_type }}
+                    <small>{{ item.reason || 'No reason given' }}</small>
+                </td>
+                <td>{{ time(item.start_time) }}</td>
+                <td>
+                    <app-status-badge [label]="display(item.status).label" [tone]="display(item.status).tone" />
+                </td>
+                <td class="row-actions">
+                    @if (item.consultation_id) {
+                    <a class="btn btn-sm btn-primary" [routerLink]="['/doctor/consultations', item.consultation_id]">
+                        {{ item.status === 'COMPLETED' ? 'View' : 'Continue' }}
+                    </a>
+                    } @else if (canStart(item)) {
+                    <button type="button" class="btn btn-sm btn-primary"
+                        [disabled]="startingId() === item.appointment_id" (click)="start(item)">
+                        {{ startingId() === item.appointment_id ? 'Starting…' : 'Start consultation' }}
+                    </button>
+                    }
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+    }
+</section>

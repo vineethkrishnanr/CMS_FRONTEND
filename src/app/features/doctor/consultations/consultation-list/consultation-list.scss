@@ -1,0 +1,24 @@
+small {
+    display: block;
+    color: var(--muted);
+}
+
+.name {
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+        color: var(--teal);
+    }
+}
+
+.state p {
+    margin: 0 0 1rem;
+}
+
+.row-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+}

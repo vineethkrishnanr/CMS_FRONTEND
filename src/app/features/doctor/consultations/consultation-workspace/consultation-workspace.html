@@ -1,0 +1,280 @@
+<app-page-header title="Consultation" subtitle="Examine, prescribe, order tests, then finalize">
+    <a class="btn" routerLink="/doctor/queue">Back to queue</a>
+</app-page-header>
+
+@if (loading()) {
+<app-loader message="Loading consultation…" />
+} @else if (loadError()) {
+<div class="state">
+    <p>{{ loadError() }}</p>
+    <a class="btn" routerLink="/doctor/consultations">All consultations</a>
+</div>
+} @else if (consultation(); as c) {
+<!-- ===== Patient banner ===== -->
+<section class="panel banner">
+    <div>
+        <a class="patient" [routerLink]="['/doctor/patients', c.patient.patient_id, 'history']">{{ c.patient.name }}</a>
+        <small>
+            {{ age(c.patient.dob) }} yrs · {{ c.patient.gender }}
+            @if (c.patient.blood_group) { · Blood group {{ c.patient.blood_group }} }
+            · {{ c.patient.phone }}
+        </small>
+    </div>
+    <div class="banner-right">
+        <small>Visit date: {{ c.appointment_date | date: 'mediumDate' }}</small>
+        <app-status-badge [label]="c.finalized ? 'Finalized' : 'In progress'"
+            [tone]="c.finalized ? 'success' : 'warning'" />
+        <a class="btn btn-sm" [routerLink]="['/doctor/patients', c.patient.patient_id, 'history']">Past visits</a>
+    </div>
+</section>
+
+<!-- ===== Notes ===== -->
+<section class="panel">
+    <h2>Clinical notes</h2>
+    <form [formGroup]="notes" (ngSubmit)="saveNotes()" class="grid">
+        <div class="field wide">
+            <label for="chief_complaint">Chief complaint</label>
+            <textarea id="chief_complaint" class="input" rows="2" formControlName="chief_complaint"></textarea>
+        </div>
+        <div class="field wide">
+            <label for="examination">Examination findings</label>
+            <textarea id="examination" class="input" rows="3" formControlName="examination"></textarea>
+        </div>
+        <div class="field wide">
+            <label for="diagnosis">Diagnosis <span class="req">(required to finalize)</span></label>
+            <textarea id="diagnosis" class="input" rows="2" formControlName="diagnosis"></textarea>
+        </div>
+        <div class="field wide">
+            <label for="treatment_plan">Treatment plan</label>
+            <textarea id="treatment_plan" class="input" rows="3" formControlName="treatment_plan"></textarea>
+        </div>
+        <div class="field">
+            <label for="follow_up_date">Follow-up date</label>
+            <input id="follow_up_date" class="input" type="date" [min]="today" formControlName="follow_up_date" />
+        </div>
+        @if (!locked()) {
+        <div class="actions wide">
+            <button type="submit" class="btn btn-primary" [disabled]="savingNotes() || busy()">
+                {{ savingNotes() ? 'Saving…' : 'Save notes' }}
+            </button>
+        </div>
+        }
+    </form>
+</section>
+
+<!-- ===== Prescriptions ===== -->
+<section class="panel">
+    <div class="panel-head">
+        <h2>Prescription</h2>
+        @if (!locked() && !showRx()) {
+        <button type="button" class="btn btn-sm btn-primary" (click)="openRx()">Add medicine</button>
+        }
+    </div>
+
+    @if (showRx()) {
+    <form [formGroup]="rx" (ngSubmit)="submitRx()" class="grid inline-form" novalidate>
+        @if (editingRxId() === null) {
+        <div class="field wide">
+            <label for="med-search">Medicine</label>
+            <input id="med-search" class="input" type="search" placeholder="Type to search medicines"
+                (input)="onMedicineSearch($event)" />
+            <select class="input" aria-label="Medicine" formControlName="medicine">
+                <option [ngValue]="0">Select a medicine</option>
+                @for (m of shownMedicines(); track m.medicine_id) {
+                <option [ngValue]="m.medicine_id">
+                    {{ m.medicine_name }} {{ m.strength }} ({{ m.dosage_form }}) — stock {{ m.total_stock }}
+                </option>
+                }
+            </select>
+            @if (invalid('rx', 'medicine')) { <small class="error">Choose a medicine.</small> }
+        </div>
+        } @else {
+        <div class="field wide">
+            <label>Medicine</label>
+            <input class="input" [value]="editingRxName()" disabled />
+        </div>
+        }
+
+        <div class="field">
+            <label for="dosage">Dosage</label>
+            <input id="dosage" class="input" placeholder="e.g. 1 tablet" formControlName="dosage" />
+            @if (invalid('rx', 'dosage')) { <small class="error">Required.</small> }
+        </div>
+        <div class="field">
+            <label for="frequency">Frequency</label>
+            <input id="frequency" class="input" placeholder="e.g. Twice a day" formControlName="frequency" />
+            @if (invalid('rx', 'frequency')) { <small class="error">Required.</small> }
+        </div>
+        <div class="field">
+            <label for="duration">Duration</label>
+            <input id="duration" class="input" placeholder="e.g. 5 days" formControlName="duration" />
+            @if (invalid('rx', 'duration')) { <small class="error">Required.</small> }
+        </div>
+        <div class="field">
+            <label for="quantity">Total quantity</label>
+            <input id="quantity" class="input" type="number" min="1" formControlName="quantity" />
+            @if (invalid('rx', 'quantity')) { <small class="error">At least 1.</small> }
+        </div>
+        <div class="field wide">
+            <label for="instructions">Instructions (optional)</label>
+            <input id="instructions" class="input" placeholder="e.g. After food" formControlName="instructions" />
+        </div>
+        <div class="actions wide">
+            <button type="button" class="btn" (click)="closeRx()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">
+                {{ editingRxId() === null ? 'Add medicine' : 'Save changes' }}
+            </button>
+        </div>
+    </form>
+    }
+
+    <div class="table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Medicine</th>
+                    <th>Dosage</th>
+                    <th>Frequency</th>
+                    <th>Duration</th>
+                    <th>Qty</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (item of c.prescription_items; track item.prescription_item_id) {
+                <tr>
+                    <td>
+                        <strong>{{ item.medicine_name }}</strong> {{ item.strength }}
+                        <small>{{ item.dosage_form }}@if (item.instructions) { · {{ item.instructions }} }</small>
+                    </td>
+                    <td>{{ item.dosage }}</td>
+                    <td>{{ item.frequency }}</td>
+                    <td>{{ item.duration }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td><app-status-badge [label]="text(item.status)" [tone]="tone(item.status)" /></td>
+                    <td class="row-actions">
+                        @if (!locked() && item.status === 'PRESCRIBED') {
+                        <button type="button" class="btn btn-sm" [disabled]="busy()"
+                            (click)="editRx(item)">Edit</button>
+                        }
+                        @if (!locked()) {
+                        <button type="button" class="btn btn-sm btn-danger" [disabled]="busy()"
+                            (click)="removeRx(item)">Remove</button>
+                        } @else if (item.status === 'PRESCRIBED') {
+                        <button type="button" class="btn btn-sm btn-danger" [disabled]="busy()"
+                            (click)="cancelRx(item)">Cancel</button>
+                        }
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td colspan="7" class="state">No medicines prescribed yet.</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- ===== Lab orders ===== -->
+<section class="panel">
+    <div class="panel-head">
+        <h2>Lab tests</h2>
+        @if (!locked() && !showLab()) {
+        <button type="button" class="btn btn-sm btn-primary" (click)="openLab()">Order test</button>
+        }
+    </div>
+
+    @if (showLab()) {
+    <form [formGroup]="lab" (ngSubmit)="submitLab()" class="grid inline-form" novalidate>
+        <div class="field">
+            <label for="lab-test">Test</label>
+            <select id="lab-test" class="input" formControlName="test">
+                <option [ngValue]="0">Select a test</option>
+                @for (t of labTests(); track t.test_id) {
+                <option [ngValue]="t.test_id">{{ t.test_name }} ({{ t.test_code }})</option>
+                }
+            </select>
+            @if (invalid('lab', 'test')) { <small class="error">Choose a test.</small> }
+        </div>
+        <div class="field">
+            <label for="priority">Priority</label>
+            <select id="priority" class="input" formControlName="priority">
+                @for (p of priorities; track p) {
+                <option [value]="p">{{ text(p) }}</option>
+                }
+            </select>
+        </div>
+        <div class="actions wide">
+            <button type="button" class="btn" (click)="closeLab()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">Order test</button>
+        </div>
+    </form>
+    }
+
+    <div class="table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Test</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Result</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (order of c.lab_orders; track order.lab_order_id) {
+                <tr>
+                    <td>
+                        <strong>{{ order.test_name }}</strong>
+                        <small>{{ order.test_code }} · ordered {{ order.ordered_at | date: 'short' }}</small>
+                    </td>
+                    <td>{{ text(order.priority) }}</td>
+                    <td><app-status-badge [label]="text(order.status)" [tone]="tone(order.status)" /></td>
+                    <td>
+                        @if (order.result; as r) {
+                        <strong>{{ r.result_value }} {{ r.unit }}</strong>
+                        @if (r.flag) { <app-status-badge [label]="r.flag" tone="info" /> }
+                        <small>Normal range: {{ r.reference_range || '—' }}</small>
+                        @if (r.remarks) { <small>{{ r.remarks }}</small> }
+                        } @else {
+                        <small>Not available yet</small>
+                        }
+                    </td>
+                    <td class="row-actions">
+                        @if (order.status === 'ORDERED') {
+                        <button type="button" class="btn btn-sm btn-danger" [disabled]="busy()"
+                            (click)="cancelLab(order)">Cancel</button>
+                        }
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td colspan="5" class="state">No lab tests ordered.</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- ===== Finalize ===== -->
+@if (!locked()) {
+<section class="panel finalize">
+    <div>
+        <h2>Finish this visit</h2>
+        <small>Finalizing saves your notes, locks the consultation and completes the patient's token.</small>
+    </div>
+    <button type="button" class="btn btn-primary" [disabled]="busy() || savingNotes()" (click)="askFinalize()">
+        {{ busy() ? 'Please wait…' : 'Finalize consultation' }}
+    </button>
+</section>
+}
+}
+
+@if (pending(); as p) {
+<app-confirm-dialog [title]="p.title" [message]="p.message" [confirmLabel]="p.confirmLabel" (confirmed)="onConfirmed()"
+    (cancelled)="pending.set(null)" />
+}
