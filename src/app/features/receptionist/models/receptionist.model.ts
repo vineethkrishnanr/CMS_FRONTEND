@@ -121,6 +121,7 @@ export interface Bill {
 export interface BillFilters {
   status?: string;
   bill_type?: string;
+  appointment?: string;
 }
 
 export interface PaymentInput {

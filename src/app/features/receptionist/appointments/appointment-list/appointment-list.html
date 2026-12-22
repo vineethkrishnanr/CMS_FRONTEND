@@ -70,6 +70,16 @@
               }
             </td>
             <td class="row-actions">
+              @if (a.status === 'COMPLETED') {
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  [disabled]="billingId() === a.appointment_id"
+                  (click)="openServicesBill(a)"
+                >
+                  {{ billingId() === a.appointment_id ? 'Opening…' : 'Lab and medicine bill' }}
+                </button>
+              }
               @if (a.status === 'PENDING_PAYMENT') {
                 @if (a.consultation_bill_id) {
                   <a class="btn btn-sm btn-primary" [routerLink]="['/reception/bills', a.consultation_bill_id]">

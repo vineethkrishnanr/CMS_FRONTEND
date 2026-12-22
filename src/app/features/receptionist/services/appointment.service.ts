@@ -8,6 +8,7 @@ import {
   AppointmentFilters,
   AppointmentInput,
   Availability,
+  Bill,
   Doctor,
 } from '../models/receptionist.model';
 
@@ -37,5 +38,10 @@ export class AppointmentService {
 
   cancelAppointment(id: number): Observable<Appointment> {
     return this.http.post<Appointment>(`${this.url}/appointments/${id}/cancel/`, {});
+  }
+
+  // After the doctor finalizes: bills the lab tests and medicines of the visit
+  createServicesBill(id: number): Observable<Bill> {
+    return this.http.post<Bill>(`${this.url}/appointments/${id}/services-bill/`, {});
   }
 }
