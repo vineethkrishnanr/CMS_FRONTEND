@@ -38,3 +38,14 @@
   text-align: center;
   color: var(--muted);
 }
+// Buttons in the last cell of a row. The cell must stay a real table cell,
+// otherwise the row's bottom border stops short under it.
+.data-table td.row-actions {
+  display: table-cell;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.data-table td.row-actions > * + * {
+  margin-left: 0.5rem;
+}
