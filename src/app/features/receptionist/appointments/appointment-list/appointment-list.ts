@@ -3,8 +3,18 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { catchError, debounceTime, merge, of, startWith, Subject, switchMap, tap } from 'rxjs';
+import { Router, RouterLink } from '@angular/router';
+import {
+  catchError,
+  debounceTime,
+  finalize,
+  merge,
+  of,
+  startWith,
+  Subject,
+  switchMap,
+  tap,
+} from 'rxjs';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { Loader } from '../../../../shared/components/loader/loader';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
@@ -19,6 +29,7 @@ import {
   STATUS_DISPLAY,
 } from '../../models/receptionist.model';
 import { AppointmentService } from '../../services/appointment.service';
+import { BillingService } from '../../services/billing.service';
 
 const PAGE_SIZE = 50;
 
@@ -30,6 +41,8 @@ const PAGE_SIZE = 50;
 })
 export class AppointmentList {
   private service = inject(AppointmentService);
+  private billing = inject(BillingService);
+  private router = inject(Router);
   private toast = inject(ToastService);
   private retry$ = new Subject<void>();
 
@@ -49,6 +62,7 @@ export class AppointmentList {
   loading = signal(true);
   error = signal('');
   pending = signal<Appointment | null>(null); // the appointment waiting for cancel confirmation
+  billingId = signal<number | null>(null); // the appointment whose services bill is being opened
 
   visibleCount = signal(PAGE_SIZE);
   visible = computed(() => this.list().slice(0, this.visibleCount()));
@@ -118,5 +132,27 @@ export class AppointmentList {
       },
       error: (err: HttpErrorResponse) => this.toast.error(errorMessage(err)),
     });
+  }
+
+  // Opens the lab and medicine bill of a finished visit, creating it the first time
+  openServicesBill(appointment: Appointment): void {
+    this.billingId.set(appointment.appointment_id);
+
+    this.billing
+      .getBills({ appointment: String(appointment.appointment_id), bill_type: 'SERVICES' })
+      .pipe(
+        switchMap((bills) =>
+          bills.length
+            ? of(bills[0])
+            : this.service
+                .createServicesBill(appointment.appointment_id)
+                .pipe(tap(() => this.toast.success('Lab and medicine bill created.'))),
+        ),
+        finalize(() => this.billingId.set(null)),
+      )
+      .subscribe({
+        next: (bill) => this.router.navigate(['/reception/bills', bill.bill_id]),
+        error: (err: HttpErrorResponse) => this.toast.error(errorMessage(err)),
+      });
   }
 }

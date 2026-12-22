@@ -1,7 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { vi } from 'vitest';
 import { todayIso } from '../../../../shared/utils/dates';
 import { Appointment } from '../../models/receptionist.model';
 import { AppointmentList } from './appointment-list';
@@ -86,5 +87,52 @@ describe('AppointmentList', () => {
     await fixture.whenStable();
 
     expect(fixture.nativeElement.textContent).toContain('Cancelled');
+  });
+
+  describe('lab and medicine bill', () => {
+    const completed = () => [make(8, 'COMPLETED', '10:00:00'), make(9, 'CONFIRMED', '10:30:00')];
+    const bill = { bill_id: 21, bill_type: 'SERVICES' };
+
+    it('is offered only for finished visits', async () => {
+      await waitForDebounce();
+      listRequest().flush(completed());
+      await fixture.whenStable();
+
+      const buttons = fixture.nativeElement.querySelectorAll('tbody .btn-primary');
+      expect(buttons.length).toBe(1);
+      expect(buttons[0].textContent).toContain('Lab and medicine bill');
+    });
+
+    it('creates the bill the first time and opens it', async () => {
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      await waitForDebounce();
+      listRequest().flush(completed());
+      await fixture.whenStable();
+
+      fixture.componentInstance.openServicesBill(completed()[0]);
+      const lookup = http.expectOne((r) => r.url.endsWith('/receptionist/bills/'));
+      expect(lookup.request.params.get('appointment')).toBe('8');
+      expect(lookup.request.params.get('bill_type')).toBe('SERVICES');
+      lookup.flush([]);
+
+      const create = http.expectOne((r) => r.url.endsWith('/receptionist/appointments/8/services-bill/'));
+      expect(create.request.method).toBe('POST');
+      create.flush(bill);
+
+      expect(navigate).toHaveBeenCalledWith(['/reception/bills', 21]);
+    });
+
+    it('opens the existing bill without creating another one', async () => {
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      await waitForDebounce();
+      listRequest().flush(completed());
+      await fixture.whenStable();
+
+      fixture.componentInstance.openServicesBill(completed()[0]);
+      http.expectOne((r) => r.url.endsWith('/receptionist/bills/')).flush([bill]);
+
+      http.expectNone((r) => r.url.includes('services-bill'));
+      expect(navigate).toHaveBeenCalledWith(['/reception/bills', 21]);
+    });
   });
 });
