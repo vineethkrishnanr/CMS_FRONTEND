@@ -4,7 +4,6 @@
 } @else { <div class="table-card"><table class="data-table"><thead><tr><th>ID</th><th>Batch</th><th>Medicine</th><th>Expiry</th><th>Available</th><th>Purchase price</th><th>Selling price</th><th></th></tr></thead><tbody>
 @for (batch of batches(); track batchId(batch)) { <tr><td>#{{ batchId(batch) }}</td><td>{{ value(batch,['batch_number','number']) }}</td><td>{{ medicineName(batch) }}</td><td>@if (expiryDate(batch); as expiry) { {{ expiry | date:'dd MMM yyyy' }} }</td><td>{{ value(batch,['quantity_remaining']) }}</td><td>{{ value(batch,['purchase_price']) }}</td><td>{{ value(batch,['selling_price']) }}</td><td class="row-actions">
   @if (batchId(batch) !== null) { <a class="btn btn-sm" [routerLink]="['/pharmacy/batches', batchId(batch), 'edit']">Edit</a> }
-  <button class="btn btn-sm btn-danger" [disabled]="batchId(batch) === null" (click)="delete(batch)">Delete</button>
 </td></tr> }
 </tbody></table></div> }
 </section>

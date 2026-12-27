@@ -44,6 +44,12 @@ export interface AmendResultInput {
   flag?: 'NORMAL' | 'LOW' | 'HIGH' | 'CRITICAL';
 }
 
+export interface UpdateLabResultInput {
+  result_value: string;
+  flag?: 'NORMAL' | 'LOW' | 'HIGH' | 'CRITICAL';
+  remarks?: string;
+}
+
 export interface LabOrder extends ApiRecord {
   lab_order_id?: number;
   consultation?: number;

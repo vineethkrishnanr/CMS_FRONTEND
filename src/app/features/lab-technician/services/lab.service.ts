@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   AmendResultInput, CollectSampleInput, EnterResultInput, LabOrder,
-  LabResult, LabSample, LabTest, LabTestPayload, RejectSampleInput,
+  LabResult, LabSample, LabTest, LabTestPayload, RejectSampleInput, UpdateLabResultInput,
 } from '../models/lab.model';
 
 @Service()
@@ -40,5 +40,6 @@ export class LabService {
   getResults(): Observable<LabResult[]> { return this.http.get<LabResult[]>(`${this.url}/results/`); }
   getResult(id: number): Observable<LabResult> { return this.http.get<LabResult>(`${this.url}/results/${id}/`); }
   verifyResult(id: number): Observable<LabResult> { return this.http.post<LabResult>(`${this.url}/results/${id}/verify/`, {}); }
+  updateResult(id: number, payload: UpdateLabResultInput): Observable<LabResult> { return this.http.patch<LabResult>(`${this.url}/results/${id}/`, payload); }
   amendResult(id: number, payload: AmendResultInput): Observable<LabResult> { return this.http.post<LabResult>(`${this.url}/results/${id}/amend/`, payload); }
 }

@@ -20,7 +20,7 @@ export interface MedicineBatch extends ApiRecord {
   purchase_price?: string;
   selling_price?: string;
 }
-export type Prescription = PrescriptionItem & ApiRecord;
+export type Prescription = PrescriptionItem & ApiRecord & { quantity_pending?: number };
 export type Dispensation = ApiRecord;
 
 export interface MedicineInput {

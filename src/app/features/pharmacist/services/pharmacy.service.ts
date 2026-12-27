@@ -18,7 +18,6 @@ export class PharmacyService {
   updateMedicine(id: number, payload: Partial<MedicineInput>): Observable<Medicine> {
     return this.http.patch<Medicine>(`${this.url}/medicines/${id}/`, payload);
   }
-  deleteMedicine(id: number): Observable<void> { return this.http.delete<void>(`${this.url}/medicines/${id}/`); }
   getLowStock(): Observable<Medicine[]> { return this.http.get<Medicine[]>(`${this.url}/medicines/low-stock/`); }
 
   getBatches(): Observable<MedicineBatch[]> { return this.http.get<MedicineBatch[]>(`${this.url}/batches/`); }
@@ -27,7 +26,6 @@ export class PharmacyService {
   updateBatch(id: number, payload: BatchUpdateInput): Observable<MedicineBatch> {
     return this.http.patch<MedicineBatch>(`${this.url}/batches/${id}/`, payload);
   }
-  deleteBatch(id: number): Observable<void> { return this.http.delete<void>(`${this.url}/batches/${id}/`); }
   getExpiring(days = 30): Observable<MedicineBatch[]> {
     return this.http.get<MedicineBatch[]>(`${this.url}/batches/expiring/`, { params: new HttpParams().set('days', days) });
   }

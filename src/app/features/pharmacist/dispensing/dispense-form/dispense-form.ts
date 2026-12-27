@@ -77,6 +77,15 @@ export class DispenseForm {
     const batch = this.batches().find((item) => this.batchId(item) === this.selectedBatch());
     return batch ? this.stock(batch) : null;
   }
+  pending(): number {
+    const value = Number(this.prescription()?.quantity_pending);
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  }
+  selectBatch(value: number | null): void {
+    this.selectedBatch.set(value);
+    const stock = this.selectedStock();
+    if (stock !== null) this.quantity.set(Math.min(this.pending(), stock));
+  }
   submit(): void {
     if (this.submitting()) return;
     this.validationErrors.set({});
@@ -89,6 +98,7 @@ export class DispenseForm {
     const quantity = Number(this.quantity());
     if (!Number.isInteger(quantity) || quantity <= 0) { this.toast.error('Quantity must be a whole number greater than zero.'); return; }
     if (stock !== null && quantity > stock) { this.toast.error(`Quantity cannot exceed available stock (${stock}).`); return; }
+    if (quantity > this.pending()) { this.toast.error(`Quantity cannot exceed pending quantity (${this.pending()}).`); return; }
     this.submitting.set(true);
     this.service.dispense({ prescription_item: this.prescriptionId, batch: this.selectedBatch()!, quantity_dispensed: quantity }).subscribe({
       next: () => {

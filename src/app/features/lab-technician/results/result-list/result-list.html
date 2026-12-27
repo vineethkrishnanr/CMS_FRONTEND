@@ -4,6 +4,7 @@
 @for (result of results(); track id(result) || result) { <tr><td>#{{ id(result) || '—' }}</td><td>{{ value(result,['patient_name']) }}</td><td>{{ value(result,['test_name']) }}</td><td>{{ value(result,['result_value']) }}</td><td>{{ value(result,['reference_range']) }}</td><td>{{ status(result) }}</td><td class="row-actions">
   <a class="btn btn-sm" [routerLink]="['/lab/results', id(result)]">View</a>
   @if (!verified(result)) { <button class="btn btn-sm" [disabled]="id(result) === 0 || actionBusy()" (click)="verify(result)">Verify</button> }
+  @if (!verified(result)) { <button class="btn btn-sm" [disabled]="id(result) === 0 || actionBusy()" (click)="edit(result)">Edit</button> }
   @if (verified(result)) { <button class="btn btn-sm" (click)="amend(result)">Amend</button> }
 </td></tr> }
 </tbody></table></div> }
@@ -19,6 +20,19 @@
     @for (error of validationEntries(); track error[0]) { <p class="error">{{ error[0] }}: {{ error[1] }}</p> }
     <button class="btn btn-primary" type="submit" [disabled]="actionBusy()">{{ actionBusy() ? 'Submitting…' : 'Submit amendment' }}</button><button class="btn" type="button" (click)="amending.set(null)">Cancel</button>
   </form>
+  </div>
+}
+@if (editing(); as result) {
+  <div class="clinical-modal-overlay">
+    <form class="form-card" (ngSubmit)="saveEdit()">
+      <h2>Edit unverified result #{{ id(result) }}</h2>
+      <label>Result value<input class="input" [(ngModel)]="editForm.result_value" name="editResultValue" required /></label>
+      <label>Flag<select class="input" [(ngModel)]="editForm.flag" name="editFlag"><option value="">No flag</option><option value="NORMAL">NORMAL</option><option value="LOW">LOW</option><option value="HIGH">HIGH</option><option value="CRITICAL">CRITICAL</option></select></label>
+      <label>Remarks<textarea class="input" [(ngModel)]="editForm.remarks" name="editRemarks"></textarea></label>
+      @for (error of validationEntries(); track error[0]) { <p class="error">{{ error[0] }}: {{ error[1] }}</p> }
+      <button class="btn btn-primary" type="submit" [disabled]="actionBusy()">{{ actionBusy() ? 'Saving…' : 'Save changes' }}</button>
+      <button class="btn" type="button" (click)="editing.set(null)">Cancel</button>
+    </form>
   </div>
 }
 </section>

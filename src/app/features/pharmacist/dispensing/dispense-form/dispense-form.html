@@ -10,6 +10,7 @@
     <div class="form-card">
       <p><strong>Medicine:</strong> {{ item.medicine_name }}</p>
       <p><strong>Prescribed quantity:</strong> {{ item.quantity }}</p>
+      <p><strong>Pending quantity:</strong> {{ item.quantity_pending ?? '—' }}</p>
       <p><strong>Instructions:</strong> {{ item.instructions }}</p>
     </div>
   }
@@ -19,7 +20,7 @@
     } @else {
       @if (batches().length === 0) { <p class="state">No stock</p> }
       <label>Batch
-        <select class="input" [ngModel]="selectedBatch()" (ngModelChange)="selectedBatch.set($event)" name="batch" required [disabled]="batches().length === 0">
+        <select class="input" [ngModel]="selectedBatch()" (ngModelChange)="selectBatch($event)" name="batch" required [disabled]="batches().length === 0">
           <option [ngValue]="null">Select batch</option>
           @for (batch of batches(); track batchId(batch)) {
             <option [ngValue]="batchId(batch)">{{ batch.batch_number }} — remaining {{ stock(batch) ?? 'unknown' }}</option>

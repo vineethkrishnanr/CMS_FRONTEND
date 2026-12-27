@@ -20,8 +20,10 @@ export class ResultList {
   loading = signal(true);
   error = signal('');
   amending = signal<LabResult | null>(null);
+  editing = signal<LabResult | null>(null);
   actionBusy = signal(false);
   amendForm = { new_value: '', reason: '', amendment_type: '' as '' | 'CORRECTION' | 'RECHECK', flag: '' as '' | 'NORMAL' | 'LOW' | 'HIGH' | 'CRITICAL' };
+  editForm = { result_value: '', flag: '' as '' | 'NORMAL' | 'LOW' | 'HIGH' | 'CRITICAL', remarks: '' };
   validationErrors = signal<Record<string, string>>({});
   constructor() { this.load(); }
   load(): void { this.error.set(''); this.loading.set(true); this.service.getResults().subscribe({ next: (items) => { this.results.set(items); this.loading.set(false); }, error: (err) => { this.error.set(errorMessage(err)); this.loading.set(false); } }); }
@@ -45,9 +47,37 @@ export class ResultList {
   }
   amend(result: LabResult): void {
     if (!this.verified(result)) return;
+    this.editing.set(null);
     this.validationErrors.set({});
     this.amending.set(result);
     this.amendForm = { new_value: String(result['result_value'] ?? result['result'] ?? ''), reason: '', amendment_type: '', flag: '' };
+  }
+  edit(result: LabResult): void {
+    if (this.verified(result)) return;
+    this.amending.set(null);
+    this.validationErrors.set({});
+    this.editing.set(result);
+    this.editForm = {
+      result_value: String(result.result_value ?? result['result'] ?? ''),
+      flag: (result.flag as '' | 'NORMAL' | 'LOW' | 'HIGH' | 'CRITICAL') || '',
+      remarks: result.remarks ?? '',
+    };
+  }
+  saveEdit(): void {
+    const result = this.editing();
+    if (!result || !this.editForm.result_value.trim()) { this.toast.error('Result value is required.'); return; }
+    if (this.actionBusy()) return;
+    this.actionBusy.set(true);
+    this.validationErrors.set({});
+    const payload = {
+      result_value: this.editForm.result_value,
+      remarks: this.editForm.remarks,
+      ...(this.editForm.flag ? { flag: this.editForm.flag } : {}),
+    };
+    this.service.updateResult(this.id(result), payload).subscribe({
+      next: () => { this.actionBusy.set(false); this.toast.success('Unverified result updated'); this.editing.set(null); this.load(); },
+      error: (err: HttpErrorResponse) => { this.actionBusy.set(false); this.validationErrors.set(fieldErrors(err)); this.toast.error(errorMessage(err)); },
+    });
   }
   saveAmend(): void {
     const result = this.amending();

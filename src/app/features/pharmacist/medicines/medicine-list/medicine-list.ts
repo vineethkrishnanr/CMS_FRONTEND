@@ -26,7 +26,13 @@ export class MedicineList {
     this.loading.set(true);
     this.service.getMedicines().subscribe({ next: (items) => { this.medicines.set(items); this.loading.set(false); }, error: (err) => { this.error.set(errorMessage(err)); this.loading.set(false); } });
   }
-  delete(medicine: Medicine): void { if (!confirm('Delete this medicine?')) return; this.service.deleteMedicine(medicine.medicine_id).subscribe({ next: () => { this.toast.success('Medicine deleted'); this.load(); }, error: (err) => this.toast.error(errorMessage(err)) }); }
+  deactivate(medicine: Medicine): void {
+    if (!medicine.is_active || !confirm(`Deactivate ${medicine.medicine_name}?`)) return;
+    this.service.updateMedicine(medicine.medicine_id, { is_active: false }).subscribe({
+      next: () => { this.toast.success('Medicine deactivated'); this.load(); },
+      error: (err) => this.toast.error(errorMessage(err)),
+    });
+  }
   showLowStock(): void { this.error.set(''); this.loading.set(true); this.service.getLowStock().subscribe({ next: (items) => { this.medicines.set(items); this.loading.set(false); }, error: (err) => { this.error.set(errorMessage(err)); this.loading.set(false); } }); }
   showAll(): void { this.search = ''; this.load(); }
   visible(): Medicine[] {

@@ -49,11 +49,5 @@ export class BatchList {
     const id = Number(batch.id ?? batch.pk ?? data['batch_id']);
     return Number.isFinite(id) && id > 0 ? id : null;
   }
-  delete(batch: MedicineBatch): void {
-    const id = this.batchId(batch);
-    if (!id) { this.toast.error('Batch ID is unavailable.'); return; }
-    if (!confirm('Delete this batch?')) return;
-    this.service.deleteBatch(id).subscribe({ next: () => { this.toast.success('Batch deleted'); this.load(); }, error: (err) => this.toast.error(errorMessage(err)) });
-  }
   value(record: MedicineBatch, keys: string[]): unknown { for (const key of keys) if (record[key] != null) return record[key]; return '—'; }
 }
