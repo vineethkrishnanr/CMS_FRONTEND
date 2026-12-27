@@ -1,1 +1,7 @@
-<p>medicine-list works!</p>
+<section class="page"><header class="page-header"><div><h1>Medicines</h1><p>Medicine catalogue and stock overview</p></div><div class="row-actions"><button class="btn" (click)="showLowStock()">Low stock</button><button class="btn" (click)="showAll()">All medicines</button><a class="btn btn-primary" routerLink="/pharmacy/medicines/new">Add medicine</a></div></header>
+<div class="toolbar"><input class="input" [(ngModel)]="search" name="medicineSearch" placeholder="Search name, generic name, strength or dosage form" /></div>
+@if (loading()) { <p>Loading medicines…</p> } @else if (error()) { <div class="state">{{ error() }}</div> } @else if (visible().length === 0) { <div class="state">No medicines found.</div>
+} @else { <div class="table-card"><table class="data-table"><thead><tr><th>ID</th><th>Name</th><th>Generic name</th><th>Price</th><th>Strength</th><th>Dosage form</th><th>Reorder level</th><th></th></tr></thead><tbody>
+@for (medicine of visible(); track medicine.medicine_id) { <tr><td>#{{ medicine.medicine_id }}</td><td>{{ medicine.medicine_name }}</td><td>{{ medicine.generic_name }}</td><td>{{ medicine.unit_price }}</td><td>{{ medicine.strength }}</td><td>{{ medicine.dosage_form }}</td><td>{{ medicine.reorder_level ?? '—' }}</td><td class="row-actions"><a class="btn btn-sm" [routerLink]="['/pharmacy/medicines', medicine.medicine_id, 'edit']">Edit</a><button class="btn btn-sm btn-danger" (click)="delete(medicine)">Delete</button></td></tr> }
+</tbody></table></div> }
+</section>

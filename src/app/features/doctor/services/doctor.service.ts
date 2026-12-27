@@ -42,9 +42,6 @@ export class DoctorService {
     updatePrescription(id: number, data: Partial<PrescriptionInput>): Observable<PrescriptionItem> {
         return this.http.patch<PrescriptionItem>(`${this.url}/prescriptions/${id}/`, data);
     }
-    deletePrescription(id: number): Observable<void> {
-        return this.http.delete<void>(`${this.url}/prescriptions/${id}/`);
-    }
     cancelPrescription(id: number): Observable<PrescriptionItem> {
         return this.http.post<PrescriptionItem>(`${this.url}/prescriptions/${id}/cancel/`, {});
     }

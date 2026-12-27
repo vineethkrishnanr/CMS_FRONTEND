@@ -1,1 +1,23 @@
-<p>order-queue works!</p>
+<section class="page">
+  <header class="page-header"><div><h1>Lab orders</h1><p>Incoming laboratory work and sample collection</p></div><button class="btn" (click)="load()">Refresh</button></header>
+  <div class="toolbar"><input class="input" [(ngModel)]="search" placeholder="Search orders" /></div>
+  @if (loading()) { <p>Loading lab orders…</p> } @else if (error()) { <div class="state"><p>{{ error() }}</p><button class="btn" (click)="load()">Try again</button></div>
+  } @else if (visible().length === 0) { <div class="state">No lab orders found.</div>
+  } @else { <div class="table-card"><table class="data-table"><thead><tr><th>Order ID</th><th>Patient</th><th>Ordered by (username)</th><th>Prescribed test</th><th>Sample type</th><th>Priority</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    @for (order of visible(); track order.lab_order_id) { <tr>
+      <td>#{{ orderId(order) ?? 'Unavailable' }}</td>
+      <td>{{ patientName(order) }}@if (order.patient != null) { (ID {{ order.patient }}) }</td>
+      <td>{{ doctorName(order) }}</td>
+      <td>{{ testName(order) }}</td>
+      <td>{{ sampleType(order) }}</td>
+      <td>{{ order.priority || '—' }}</td>
+      <td>{{ value(order, ['ordered_at']) }}</td>
+      <td><span class="badge">{{ value(order, ['status']) }}</span></td>
+      <td class="row-actions">
+        @if (canCollect(order)) { <a class="btn btn-sm" [routerLink]="['/lab/orders', orderId(order), 'collect']">Collect sample</a> }
+        @if (canEnterResult(order)) { <a class="btn btn-sm" [routerLink]="['/lab/orders', orderId(order), 'result']">Enter result</a> }
+        @if (!canCollect(order) && !canEnterResult(order)) { <span class="muted">No action available</span> }
+      </td>
+    </tr> }
+  </tbody></table></div> }
+</section>

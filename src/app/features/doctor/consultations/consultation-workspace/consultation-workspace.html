@@ -158,10 +158,7 @@
                         <button type="button" class="btn btn-sm" [disabled]="busy()"
                             (click)="editRx(item)">Edit</button>
                         }
-                        @if (!locked()) {
-                        <button type="button" class="btn btn-sm btn-danger" [disabled]="busy()"
-                            (click)="removeRx(item)">Remove</button>
-                        } @else if (item.status === 'PRESCRIBED') {
+                        @if (item.status === 'PRESCRIBED') {
                         <button type="button" class="btn btn-sm btn-danger" [disabled]="busy()"
                             (click)="cancelRx(item)">Cancel</button>
                         }

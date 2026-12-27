@@ -1,1 +1,23 @@
-<p>medicine-form works!</p>
+<section class="page">
+  <header class="page-header"><h1>{{ id ? 'Edit medicine' : 'Add medicine' }}</h1></header>
+  @if (loading()) { <p>Loading medicine…</p>
+  } @else if (loadError()) {
+    <div class="state">
+      <p>{{ loadError() }}</p>
+      @if (id) { <button class="btn" type="button" (click)="loadMedicine()">Try again</button> }
+    </div>
+  } @else {
+  <form class="form-card" (ngSubmit)="submit()">
+    <label>Medicine name<input class="input" [ngModel]="medicine().medicine_name" (ngModelChange)="medicine.update(v => ({ ...v, medicine_name: $event }))" name="medicine_name" required /></label>
+    <label>Generic name<input class="input" [ngModel]="medicine().generic_name" (ngModelChange)="medicine.update(v => ({ ...v, generic_name: $event }))" name="generic_name" /></label>
+    <label>Strength<input class="input" [ngModel]="medicine().strength" (ngModelChange)="medicine.update(v => ({ ...v, strength: $event }))" name="strength" /></label>
+    <label>Dosage form<input class="input" [ngModel]="medicine().dosage_form" (ngModelChange)="medicine.update(v => ({ ...v, dosage_form: $event }))" name="dosage_form" /></label>
+    <label>Unit price<input class="input" [ngModel]="medicine().unit_price" (ngModelChange)="medicine.update(v => ({ ...v, unit_price: $event }))" name="unit_price" /></label>
+    <label>Reorder level<input class="input" type="number" [ngModel]="medicine().reorder_level" (ngModelChange)="medicine.update(v => ({ ...v, reorder_level: $event }))" name="reorder_level" required /></label>
+    @if (validationErrors()['reorder_level']) { <p class="error">{{ validationErrors()['reorder_level'] }}</p> }
+    <label><input type="checkbox" [ngModel]="medicine().is_active" (ngModelChange)="medicine.update(v => ({ ...v, is_active: $event }))" name="is_active" /> Active</label>
+    @for (error of validationEntries(); track error[0]) { <p class="error">{{ error[0] }}: {{ error[1] }}</p> }
+    <button class="btn btn-primary" type="submit" [disabled]="submitting()">{{ submitting() ? 'Saving…' : 'Save' }}</button>
+  </form>
+  }
+</section>

@@ -1,1 +1,6 @@
-<p>test-list works!</p>
+<section class="page"><header class="page-header"><div><h1>Lab tests</h1><p>Available laboratory tests</p></div><a class="btn btn-primary" routerLink="/lab/tests/new">Add test</a></header>
+@if (loading()) { <p>Loading tests…</p> } @else if (error()) { <div class="state">{{ error() }}</div> } @else if (tests().length === 0) { <div class="state">No lab tests found.</div>
+} @else { <div class="table-card"><table class="data-table"><thead><tr><th>ID</th><th>Name</th><th>Sample type</th><th>Price</th><th>Status</th><th></th></tr></thead><tbody>
+@for (test of tests(); track test.test_id) { <tr><td>#{{ test.test_id }}</td><td>{{ test.test_name }}</td><td>{{ test.sample_type }}</td><td>{{ test.price }}</td><td>{{ test.is_active ? 'Active' : 'Inactive' }}</td><td class="row-actions"><a class="btn btn-sm" [routerLink]="['/lab/tests', test.test_id, 'edit']">Edit</a>@if (test.is_active) { <button class="btn btn-sm btn-danger" [disabled]="actionBusy()" (click)="deactivate(test)">Deactivate</button> }</td></tr> }
+</tbody></table></div> }
+</section>

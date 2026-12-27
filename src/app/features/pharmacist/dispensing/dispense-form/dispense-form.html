@@ -1,1 +1,37 @@
-<p>dispense-form works!</p>
+<section class="page">
+  <header class="page-header"><h1>Dispense prescription #{{ prescriptionId }}</h1></header>
+  @if (loadingPrescription()) {
+    <p>Loading prescription…</p>
+  } @else if (prescriptionError()) {
+    <div class="state">{{ prescriptionError() }}</div>
+  } @else if (prescriptionUnavailable()) {
+    <div class="state">Prescription item was not found or is no longer available.</div>
+  } @else if (prescription(); as item) {
+    <div class="form-card">
+      <p><strong>Medicine:</strong> {{ item.medicine_name }}</p>
+      <p><strong>Prescribed quantity:</strong> {{ item.quantity }}</p>
+      <p><strong>Instructions:</strong> {{ item.instructions }}</p>
+    </div>
+  }
+  <form class="form-card" (ngSubmit)="submit()">
+    @if (loadingBatches()) { <p>Loading batches…</p>
+    } @else if (batchError()) { <div class="state">{{ batchError() }}</div>
+    } @else {
+      @if (batches().length === 0) { <p class="state">No stock</p> }
+      <label>Batch
+        <select class="input" [ngModel]="selectedBatch()" (ngModelChange)="selectedBatch.set($event)" name="batch" required [disabled]="batches().length === 0">
+          <option [ngValue]="null">Select batch</option>
+          @for (batch of batches(); track batchId(batch)) {
+            <option [ngValue]="batchId(batch)">{{ batch.batch_number }} — remaining {{ stock(batch) ?? 'unknown' }}</option>
+          }
+        </select>
+      </label>
+      @if (validationErrors()['batch']) { <p class="error">{{ validationErrors()['batch'] }}</p> }
+      <label>Quantity dispensed<input class="input" type="number" [ngModel]="quantity()" (ngModelChange)="quantity.set($event)" name="quantity_dispensed" min="1" step="1" required [disabled]="batches().length === 0" /></label>
+      @if (selectedStock() !== null) { <p class="muted">Available stock: {{ selectedStock() }}</p> }
+      @if (validationErrors()['quantity_dispensed']) { <p class="error">{{ validationErrors()['quantity_dispensed'] }}</p> }
+    }
+    @for (error of validationEntries(); track error[0]) { @if (!['batch','quantity_dispensed'].includes(error[0])) { <p class="error">{{ error[0] }}: {{ error[1] }}</p> } }
+    <button class="btn btn-primary" type="submit" [disabled]="submitting() || loadingPrescription() || prescriptionUnavailable() || !prescription() || loadingBatches() || batches().length === 0">{{ submitting() ? 'Dispensing…' : 'Dispense' }}</button>
+  </form>
+</section>

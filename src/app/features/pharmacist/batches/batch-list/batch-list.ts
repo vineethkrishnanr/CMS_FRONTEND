@@ -1,9 +1,45 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { ToastService } from '../../../../shared/components/toast/toast.service';
+import { MedicineBatch } from '../../models/pharmacy.model';
+import { PharmacyService } from '../../services/pharmacy.service';
+import { errorMessage } from '../../../../shared/utils/api-error';
 
 @Component({
-  imports: [],
+  imports: [FormsModule, RouterLink],
   selector: 'app-batch-list',
   styleUrl: './batch-list.scss',
   templateUrl: './batch-list.html',
 })
-export class BatchList {}
+export class BatchList {
+  private service = inject(PharmacyService);
+  private toast = inject(ToastService);
+  batches = signal<MedicineBatch[]>([]);
+  loading = signal(true);
+  error = signal('');
+  days = 30;
+  constructor() { this.load(); }
+  load(): void {
+    this.error.set('');
+    this.loading.set(true);
+    this.service.getBatches().subscribe({ next: (items) => { this.batches.set(items); this.loading.set(false); }, error: (err) => { this.error.set(errorMessage(err)); this.loading.set(false); } });
+  }
+  expiring(): void {
+    this.error.set('');
+    this.loading.set(true);
+    this.service.getExpiring(Number(this.days) || 30).subscribe({ next: (items) => { this.batches.set(items); this.loading.set(false); }, error: (err) => { this.error.set(errorMessage(err)); this.loading.set(false); } });
+  }
+  batchId(batch: MedicineBatch): number | null {
+    const data = batch as unknown as Record<string, unknown>;
+    const id = Number(batch.id ?? batch.pk ?? data['batch_id']);
+    return Number.isFinite(id) && id > 0 ? id : null;
+  }
+  delete(batch: MedicineBatch): void {
+    const id = this.batchId(batch);
+    if (!id) { this.toast.error('Batch ID is unavailable.'); return; }
+    if (!confirm('Delete this batch?')) return;
+    this.service.deleteBatch(id).subscribe({ next: () => { this.toast.success('Batch deleted'); this.load(); }, error: (err) => this.toast.error(errorMessage(err)) });
+  }
+  value(record: MedicineBatch, keys: string[]): unknown { for (const key of keys) if (record[key] != null) return record[key]; return '—'; }
+}

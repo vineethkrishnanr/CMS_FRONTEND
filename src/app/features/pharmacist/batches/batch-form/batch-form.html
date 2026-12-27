@@ -1,1 +1,38 @@
-<p>batch-form works!</p>
+<section class="page">
+  <header class="page-header"><h1>{{ id ? 'Edit medicine batch' : 'Add medicine batch' }}</h1></header>
+  @if (id && loading()) {
+    <p>Loading batch…</p>
+  } @else if (id && loadError()) {
+    <div class="state">
+      <p class="error">{{ loadError() }}</p>
+      <button class="btn" type="button" (click)="loadBatch()">Retry</button>
+    </div>
+  } @else {
+  <form class="form-card" (ngSubmit)="submit()">
+    @if (medicinesError()) { <div class="state">{{ medicinesError() }}</div> }
+    @if (!id) {
+      <label>Medicine
+        <select class="input" [ngModel]="form().medicine" (ngModelChange)="form.update(v => ({ ...v, medicine: $event }))" name="medicine" required>
+          <option [ngValue]="null">Select medicine</option>
+          @for (medicine of medicines(); track medicine.medicine_id) { <option [ngValue]="medicine.medicine_id">{{ medicine.medicine_name }}</option> }
+        </select>
+      </label>
+      @if (validationErrors()['medicine']) { <p class="error">{{ validationErrors()['medicine'] }}</p> }
+      <label>Quantity received<input class="input" type="number" [ngModel]="form().quantity_received" (ngModelChange)="form.update(v => ({ ...v, quantity_received: $event }))" name="quantity_received" min="1" step="1" required /></label>
+      @if (validationErrors()['quantity_received']) { <p class="error">{{ validationErrors()['quantity_received'] }}</p> }
+    } @else {
+      <p class="muted">Medicine, quantity received and quantity remaining cannot be changed for an existing batch.</p>
+    }
+    <label>Batch number<input class="input" [ngModel]="form().batch_number" (ngModelChange)="form.update(v => ({ ...v, batch_number: $event }))" name="batch_number" required /></label>
+    @if (validationErrors()['batch_number']) { <p class="error">{{ validationErrors()['batch_number'] }}</p> }
+    <label>Expiry date<input class="input" type="date" [ngModel]="form().expiry_date" (ngModelChange)="form.update(v => ({ ...v, expiry_date: $event }))" name="expiry_date" required /></label>
+    @if (validationErrors()['expiry_date']) { <p class="error">{{ validationErrors()['expiry_date'] }}</p> }
+    <label>Purchase price<input class="input" [ngModel]="form().purchase_price" (ngModelChange)="form.update(v => ({ ...v, purchase_price: $event }))" name="purchase_price" required /></label>
+    @if (validationErrors()['purchase_price']) { <p class="error">{{ validationErrors()['purchase_price'] }}</p> }
+    <label>Selling price<input class="input" [ngModel]="form().selling_price" (ngModelChange)="form.update(v => ({ ...v, selling_price: $event }))" name="selling_price" required /></label>
+    @if (validationErrors()['selling_price']) { <p class="error">{{ validationErrors()['selling_price'] }}</p> }
+    @for (error of validationEntries(); track error[0]) { @if (!['medicine','quantity_received','batch_number','expiry_date','purchase_price','selling_price'].includes(error[0])) { <p class="error">{{ error[0] }}: {{ error[1] }}</p> } }
+    <button class="btn btn-primary" type="submit" [disabled]="submitting() || (!!id && (!loaded() || loading() || !!loadError()))">{{ submitting() ? 'Saving…' : (id ? 'Update batch' : 'Create batch') }}</button>
+  </form>
+  }
+</section>

@@ -276,12 +276,6 @@ export class ConsultationWorkspace {
     }
   }
 
-  removeRx(item: PrescriptionItem): void {
-    this.confirm('Remove medicine?', `${item.medicine_name} will be removed from this prescription.`, 'Remove', () =>
-      this.run(this.service.deletePrescription(item.prescription_item_id), 'Medicine removed.'),
-    );
-  }
-
   cancelRx(item: PrescriptionItem): void {
     this.confirm('Cancel medicine?', `${item.medicine_name} will be marked as cancelled.`, 'Cancel medicine', () =>
       this.run(this.service.cancelPrescription(item.prescription_item_id), 'Medicine cancelled.'),

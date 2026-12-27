@@ -1,1 +1,37 @@
-<p>sample-collect works!</p>
+<section class="page">
+  <header class="page-header"><h1>Collect sample for order #{{ orderId }}</h1></header>
+  @if (loading()) {
+    <p>Loading lab order…</p>
+  } @else if (loadError()) {
+    <div class="state"><p>{{ loadError() }}</p><button class="btn" type="button" (click)="load()">Try again</button></div>
+  } @else if (!order()) {
+    <div class="state">The lab order could not be loaded.</div>
+  } @else if (!testName() || testName() === 'Unavailable') {
+    <div class="state">The prescribed test is unavailable for this lab order. Collection cannot proceed.</div>
+  } @else if (!test()?.sample_type) {
+    <div class="state">The required sample type is unavailable for this prescribed test. Collection cannot proceed.</div>
+  } @else if ((order()?.status || '').toUpperCase() !== 'ORDERED') {
+    <div class="state">Sample collection is available only while the order status is ORDERED.</div>
+  } @else {
+    <form class="form-card" (ngSubmit)="submit()">
+      <h2>Confirm collection</h2>
+      <p><strong>Patient:</strong> {{ order()?.patient_name || 'Unavailable' }}@if (order()?.patient != null) { (ID {{ order()?.patient }}) }</p>
+      <p><strong>Ordered by (username):</strong> {{ order()?.ordered_by_name || 'Unavailable' }}</p>
+      <p><strong>Prescribed test:</strong> {{ testName() }}</p>
+      <p><strong>Test code:</strong> {{ order()?.test_code || test()?.test_code || 'Unavailable' }}</p>
+      <p><strong>Required sample type:</strong> {{ test()?.sample_type }}</p>
+      <p><strong>Lab order ID:</strong> #{{ order()?.lab_order_id }}</p>
+      <p><strong>Priority:</strong> {{ order()?.priority || 'Unavailable' }}</p>
+      <p><strong>Order date:</strong> {{ order()?.ordered_at || 'Unavailable' }}</p>
+      <p><strong>Order status:</strong> {{ order()?.status || 'Unavailable' }}</p>
+      @if (order()?.samples?.some(sample => (sample.status || '').toUpperCase() !== 'REJECTED')) { <p class="error">This order already has a sample and cannot have another collected.</p> }
+      <label>Collected at (optional)<input class="input" type="datetime-local" [ngModel]="collection().collected_at" (ngModelChange)="collection.update(v => ({ ...v, collected_at: $event }))" name="collected_at" /></label>
+      @if (validationErrors()['sample_type']) { <p class="error">{{ validationErrors()['sample_type'] }}</p> }
+      @if (validationErrors()['collected_at']) { <p class="error">{{ validationErrors()['collected_at'] }}</p> }
+      @for (error of validationEntries(); track error[0]) { @if (error[0] !== 'sample_type' && error[0] !== 'collected_at') { <p class="error">{{ error[0] }}: {{ error[1] }}</p> } }
+      <button class="btn btn-primary" type="submit" [disabled]="submitting() || !canCollect()">
+        {{ submitting() ? 'Submitting…' : 'Confirm & collect sample' }}
+      </button>
+    </form>
+  }
+</section>

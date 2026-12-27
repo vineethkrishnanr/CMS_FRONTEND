@@ -1,1 +1,22 @@
-<p>result-list works!</p>
+<section class="page"><header class="page-header"><div><h1>Lab results</h1><p>Review, verify and amend laboratory results</p></div><button class="btn" (click)="load()">Refresh</button></header>
+@if (loading()) { <p>Loading results…</p> } @else if (error()) { <div class="state">{{ error() }}</div> } @else if (results().length === 0) { <div class="state">No lab results found.</div>
+} @else { <div class="table-card"><table class="data-table"><thead><tr><th>ID</th><th>Patient</th><th>Test</th><th>Value</th><th>Reference</th><th>Status</th><th></th></tr></thead><tbody>
+@for (result of results(); track id(result) || result) { <tr><td>#{{ id(result) || '—' }}</td><td>{{ value(result,['patient_name']) }}</td><td>{{ value(result,['test_name']) }}</td><td>{{ value(result,['result_value']) }}</td><td>{{ value(result,['reference_range']) }}</td><td>{{ status(result) }}</td><td class="row-actions">
+  <a class="btn btn-sm" [routerLink]="['/lab/results', id(result)]">View</a>
+  @if (!verified(result)) { <button class="btn btn-sm" [disabled]="id(result) === 0 || actionBusy()" (click)="verify(result)">Verify</button> }
+  @if (verified(result)) { <button class="btn btn-sm" (click)="amend(result)">Amend</button> }
+</td></tr> }
+</tbody></table></div> }
+
+@if (amending(); as result) {
+  <form class="form-card" (ngSubmit)="saveAmend()">
+    <h2>Amend verified result #{{ id(result) }}</h2>
+    <label>New value<input class="input" [(ngModel)]="amendForm.new_value" name="newValue" required /></label>
+    <label>Reason<textarea class="input" [(ngModel)]="amendForm.reason" name="reason" required></textarea></label>
+    <label>Amendment type<select class="input" [(ngModel)]="amendForm.amendment_type" name="amendmentType" required><option value="">Select type</option><option value="CORRECTION">CORRECTION</option><option value="RECHECK">RECHECK</option></select></label>
+    <label>Flag (optional)<select class="input" [(ngModel)]="amendForm.flag" name="amendFlag"><option value="">No change</option><option value="NORMAL">NORMAL</option><option value="LOW">LOW</option><option value="HIGH">HIGH</option><option value="CRITICAL">CRITICAL</option></select></label>
+    @for (error of validationEntries(); track error[0]) { <p class="error">{{ error[0] }}: {{ error[1] }}</p> }
+    <button class="btn btn-primary" type="submit" [disabled]="actionBusy()">{{ actionBusy() ? 'Submitting…' : 'Submit amendment' }}</button><button class="btn" type="button" (click)="amending.set(null)">Cancel</button>
+  </form>
+}
+</section>

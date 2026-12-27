@@ -1,1 +1,30 @@
-<p>result-entry works!</p>
+<section class="page">
+  <header class="page-header"><h1>Enter result for order #{{ orderId }}</h1></header>
+  @if (loading()) { <p>Loading lab order…</p>
+  } @else if (loadError()) { <div class="state"><p>{{ loadError() }}</p><button class="btn" type="button" (click)="load()">Retry</button></div>
+  } @else if (!order()) { <div class="state">Lab order unavailable.</div>
+  } @else if (order()?.status !== 'PROCESSING') { <div class="state">A result can only be entered when the order status is PROCESSING.</div>
+  } @else {
+  <p><strong>Patient:</strong> {{ order()?.patient_name }} (ID {{ order()?.patient }})</p>
+  <p><strong>Prescribed test:</strong> {{ order()?.test_name }}</p>
+  <form class="form-card" (ngSubmit)="submit()">
+    <label>Result value<input class="input" [ngModel]="result().result_value" (ngModelChange)="result.update(v => ({ ...v, result_value: $event }))" name="result_value" required /></label>
+    @if (validationErrors()['result_value']) { <p class="error">{{ validationErrors()['result_value'] }}</p> }
+    <label>Flag
+      <select class="input" [ngModel]="result().flag" (ngModelChange)="result.update(v => ({ ...v, flag: $event }))" name="flag">
+        <option value="">Auto-calculate (if possible)</option>
+        <option value="NORMAL">NORMAL</option>
+        <option value="LOW">LOW</option>
+        <option value="HIGH">HIGH</option>
+        <option value="CRITICAL">CRITICAL</option>
+      </select>
+    </label>
+    @if (validationErrors()['flag']) { <p class="error">{{ validationErrors()['flag'] }}</p> }
+    <label>Remarks<textarea class="input" [ngModel]="result().remarks" (ngModelChange)="result.update(v => ({ ...v, remarks: $event }))" name="remarks"></textarea></label>
+    @if (validationErrors()['remarks']) { <p class="error">{{ validationErrors()['remarks'] }}</p> }
+    @if (submitted && !result().result_value.trim()) { <p class="error">Result value is required.</p> }
+    @for (error of validationEntries(); track error[0]) { @if (error[0] !== 'result_value' && error[0] !== 'flag' && error[0] !== 'remarks') { <p class="error">{{ error[0] }}: {{ error[1] }}</p> } }
+    <button class="btn btn-primary" type="submit" [disabled]="submitting()">{{ submitting() ? 'Submitting…' : 'Submit result' }}</button>
+  </form>
+  }
+</section>

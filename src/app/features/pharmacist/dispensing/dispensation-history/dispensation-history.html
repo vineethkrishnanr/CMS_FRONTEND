@@ -1,1 +1,7 @@
-<p>dispensation-history works!</p>
+<section class="page"><header class="page-header"><div><h1>Dispensation history</h1><p>Completed medicine dispensing records</p></div><button class="btn" (click)="load()">Refresh</button></header>
+<div class="toolbar"><label>Prescription item ID<input class="input" type="number" [(ngModel)]="prescriptionItem" name="prescriptionItem" /></label><button class="btn" (click)="load()">Filter</button></div>
+@if (loading()) { <p>Loading dispensations…</p> } @else if (error()) { <div class="state">{{ error() }}</div> } @else if (dispensations().length === 0) { <div class="state">No dispensing records found.</div>
+} @else { <div class="table-card"><table class="data-table"><thead><tr><th>ID</th><th>Patient</th><th>Prescription</th><th>Medicine</th><th>Batch</th><th>Quantity</th><th>Price</th><th>Date</th><th>Pharmacist</th></tr></thead><tbody>
+@for (record of dispensations(); track record['dispensation_id'] ?? record.id ?? $index) { <tr><td>#{{ value(record,['id','pk','dispensation_id']) }}</td><td>{{ value(record,['patient_name','patient']) }}</td><td>{{ value(record,['prescription','prescription_item']) }}</td><td>{{ value(record,['medicine_name','medicine']) }}</td><td>{{ value(record,['batch_number','batch']) }}</td><td>{{ value(record,['quantity','quantity_dispensed']) }}</td><td>{{ value(record,['unit_price','total_amount']) }}</td><td>{{ value(record,['dispensed_at','created_at','dispensing_date']) }}</td><td>{{ value(record,['pharmacist_name','pharmacist']) }}</td></tr> }
+</tbody></table></div> }
+</section>

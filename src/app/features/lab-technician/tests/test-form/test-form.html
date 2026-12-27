@@ -1,1 +1,25 @@
-<p>test-form works!</p>
+<section class="page">
+  <header class="page-header"><h1>{{ id ? 'Edit lab test' : 'Add lab test' }}</h1></header>
+  @if (id && loading()) {
+    <p>Loading lab test…</p>
+  } @else if (id && loadError()) {
+    <div class="state">
+      <p class="error">{{ loadError() }}</p>
+      <button class="btn" type="button" (click)="loadTest()">Retry</button>
+    </div>
+  } @else {
+  <form class="form-card" (ngSubmit)="submit()">
+    <label>Test code<input class="input" [ngModel]="test().test_code" (ngModelChange)="test.update(v => ({ ...v, test_code: $event }))" name="test_code" required /></label>
+    <label>Test name<input class="input" [ngModel]="test().test_name" (ngModelChange)="test.update(v => ({ ...v, test_name: $event }))" name="test_name" required /></label>
+    <label>Description<textarea class="input" [ngModel]="test().description" (ngModelChange)="test.update(v => ({ ...v, description: $event }))" name="description"></textarea></label>
+    <label>Sample type<input class="input" [ngModel]="test().sample_type" (ngModelChange)="test.update(v => ({ ...v, sample_type: $event }))" name="sample_type" /></label>
+    <label>Unit<input class="input" [ngModel]="test().unit" (ngModelChange)="test.update(v => ({ ...v, unit: $event }))" name="unit" /></label>
+    <label>Reference range<input class="input" [ngModel]="test().reference_range" (ngModelChange)="test.update(v => ({ ...v, reference_range: $event }))" name="reference_range" /></label>
+    <label>Critical limits<input class="input" [ngModel]="test().critical_limits" (ngModelChange)="test.update(v => ({ ...v, critical_limits: $event }))" name="critical_limits" /></label>
+    <label>Price<input class="input" [ngModel]="test().price" (ngModelChange)="test.update(v => ({ ...v, price: $event }))" name="price" type="text" /></label>
+    <label><input type="checkbox" [ngModel]="test().is_active" (ngModelChange)="test.update(v => ({ ...v, is_active: $event }))" name="is_active" /> Active</label>
+    @for (error of validationEntries(); track error[0]) { <p class="error">{{ error[0] }}: {{ error[1] }}</p> }
+    <button class="btn btn-primary" type="submit" [disabled]="submitting() || loading() || (!!id && !!loadError())">{{ submitting() ? 'Saving…' : 'Save' }}</button>
+  </form>
+  }
+</section>

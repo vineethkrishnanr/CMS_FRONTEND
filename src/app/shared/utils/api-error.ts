@@ -26,9 +26,18 @@ export function fieldErrors(err: HttpErrorResponse): Record<string, string> {
 export function errorMessage(err: HttpErrorResponse): string {
   if (err.status === 0) return "Can't reach the server. Check that Django is running.";
 
+  if (typeof err.error === 'string' && err.error.trim()) return err.error;
+
   // Django sends { detail: "..." }, or a plain list ["..."] for a business rule
   const message = firstMessage(err.error?.detail) ?? (Array.isArray(err.error) ? firstMessage(err.error) : null);
   if (message) return message;
+
+  if (typeof err.error === 'object' && err.error !== null && !Array.isArray(err.error)) {
+    for (const messages of Object.values(err.error)) {
+      const fieldMessage = firstMessage(messages);
+      if (fieldMessage) return fieldMessage;
+    }
+  }
 
   if (err.status === 403) return 'You do not have permission to do this.';
   return 'Something went wrong. Please try again.';

@@ -1,1 +1,51 @@
-<p>sample-list works!</p>
+<section class="page"><header class="page-header"><div><h1>Samples</h1><p>Accept or reject collected laboratory samples</p></div><button class="btn" (click)="load()">Refresh</button></header>
+@if (loading()) { <p>Loading samples…</p> } @else if (error()) { <div class="state">{{ error() }}</div> } @else if (samples().length === 0) { <div class="state">No samples found.</div>
+} @else { <div class="table-card"><table class="data-table"><thead><tr><th>Sample ID</th><th>Patient name</th><th>Patient ID</th><th>Prescribed laboratory test</th><th>Sample type</th><th>Collection date/time</th><th>Sample status</th><th>Actions</th></tr></thead><tbody>
+@for (sample of samples(); track sample.sample_id) { <tr>
+  <td>#{{ sample.sample_id }}</td>
+  <td>{{ patientName(sample) }}</td>
+  <td>{{ patientId(sample) }}</td>
+  <td>{{ testName(sample) }}</td>
+  <td>{{ sampleType(sample) }}</td>
+  <td>{{ value(sample,['collected_at']) }}</td>
+  <td>{{ value(sample,['status']) }}</td>
+  <td class="row-actions">
+    <button class="btn btn-sm" (click)="selected.set(sample); rejecting.set(null)">Details</button>
+    @if (sample.status === 'COLLECTED') {
+      <button class="btn btn-sm" [disabled]="actionBusy()" (click)="accept(sample)">Accept</button>
+      <button class="btn btn-sm btn-danger" [disabled]="actionBusy()" (click)="reject(sample)">Reject</button>
+    }
+  </td>
+</tr> }
+</tbody></table></div> }
+
+@if (selected(); as sample) {
+  <div class="form-card">
+    <h2>Sample #{{ sample.sample_id }} details</h2>
+    <p><strong>Patient:</strong> {{ patientName(sample) }}</p>
+    <p><strong>Patient ID:</strong> {{ patientId(sample) }}</p>
+    <p><strong>Ordered by (username):</strong> {{ doctorName(sample) }}</p>
+    <p><strong>Prescribed test:</strong> {{ testName(sample) }}</p>
+    <p><strong>Sample type:</strong> {{ sampleType(sample) }}</p>
+    <p><strong>Laboratory order ID:</strong> {{ orderId(sample) ?? 'Unavailable' }}</p>
+    <p><strong>Collection date/time:</strong> {{ value(sample,['collected_at']) }}</p>
+    <p><strong>Status:</strong> {{ value(sample,['status']) }}</p>
+    @if (rejected(sample)) {
+      <p><strong>Rejection reason:</strong> {{ value(sample,['rejection_reason']) }}</p>
+    }
+    <button class="btn" type="button" (click)="selected.set(null)">Close</button>
+  </div>
+}
+@if (rejecting(); as sample) {
+  <div class="form-card">
+    <h2>Reject sample #{{ sample.sample_id }}</h2>
+    <label for="rejectionReason">Rejection reason
+      <textarea id="rejectionReason" class="input" [ngModel]="rejectionReason()" (ngModelChange)="rejectionReason.set($event)" name="rejectionReason" required></textarea>
+    </label>
+    @if (validationErrors()['rejection_reason']) { <p class="error">{{ validationErrors()['rejection_reason'] }}</p> }
+    @for (error of validationEntries(); track error[0]) { @if (error[0] !== 'rejection_reason') { <p class="error">{{ error[0] }}: {{ error[1] }}</p> } }
+    <button class="btn btn-danger" type="button" [disabled]="actionBusy() || !rejectionReason().trim()" (click)="submitRejected()">{{ actionBusy() ? 'Rejecting…' : 'Submit rejection' }}</button>
+    <button class="btn" type="button" (click)="rejecting.set(null)">Cancel</button>
+  </div>
+}
+</section>
