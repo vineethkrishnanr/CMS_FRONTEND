@@ -5,9 +5,11 @@ import { ToastService } from '../../../../shared/components/toast/toast.service'
 import { MedicineBatch } from '../../models/pharmacy.model';
 import { PharmacyService } from '../../services/pharmacy.service';
 import { errorMessage } from '../../../../shared/utils/api-error';
+import { DatePipe } from '@angular/common';
+import { Medicine } from '../../models/pharmacy.model';
 
 @Component({
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, DatePipe],
   selector: 'app-batch-list',
   styleUrl: './batch-list.scss',
   templateUrl: './batch-list.html',
@@ -16,10 +18,22 @@ export class BatchList {
   private service = inject(PharmacyService);
   private toast = inject(ToastService);
   batches = signal<MedicineBatch[]>([]);
+  medicines = signal<Medicine[]>([]);
   loading = signal(true);
   error = signal('');
   days = 30;
-  constructor() { this.load(); }
+  constructor() { this.loadMedicines(); this.load(); }
+  loadMedicines(): void {
+    this.service.getMedicines().subscribe({ next: (items) => this.medicines.set(items) });
+  }
+  medicineName(batch: MedicineBatch): string {
+    const id = Number(batch.medicine);
+    return this.medicines().find((medicine) => Number(medicine.medicine_id) === id)?.medicine_name ?? '—';
+  }
+  expiryDate(batch: MedicineBatch): string | null {
+    const value = batch.expiry_date ?? (batch as unknown as Record<string, unknown>)['expiration_date'];
+    return typeof value === 'string' || typeof value === 'number' ? String(value) : null;
+  }
   load(): void {
     this.error.set('');
     this.loading.set(true);

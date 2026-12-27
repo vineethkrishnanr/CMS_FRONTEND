@@ -7,7 +7,7 @@
   <td>{{ patientId(sample) }}</td>
   <td>{{ testName(sample) }}</td>
   <td>{{ sampleType(sample) }}</td>
-  <td>{{ value(sample,['collected_at']) }}</td>
+  <td>@if (sample.collected_at) { {{ sample.collected_at | date:'dd MMM yyyy, h:mm a' }} }</td>
   <td>{{ value(sample,['status']) }}</td>
   <td class="row-actions">
     <button class="btn btn-sm" (click)="selected.set(sample); rejecting.set(null)">Details</button>
@@ -20,6 +20,7 @@
 </tbody></table></div> }
 
 @if (selected(); as sample) {
+  <div class="clinical-modal-overlay">
   <div class="form-card">
     <h2>Sample #{{ sample.sample_id }} details</h2>
     <p><strong>Patient:</strong> {{ patientName(sample) }}</p>
@@ -28,15 +29,17 @@
     <p><strong>Prescribed test:</strong> {{ testName(sample) }}</p>
     <p><strong>Sample type:</strong> {{ sampleType(sample) }}</p>
     <p><strong>Laboratory order ID:</strong> {{ orderId(sample) ?? 'Unavailable' }}</p>
-    <p><strong>Collection date/time:</strong> {{ value(sample,['collected_at']) }}</p>
+    @if (sample.collected_at) { <p><strong>Collection date/time:</strong> {{ sample.collected_at | date:'dd MMM yyyy, h:mm a' }}</p> }
     <p><strong>Status:</strong> {{ value(sample,['status']) }}</p>
     @if (rejected(sample)) {
       <p><strong>Rejection reason:</strong> {{ value(sample,['rejection_reason']) }}</p>
     }
     <button class="btn" type="button" (click)="selected.set(null)">Close</button>
   </div>
+  </div>
 }
 @if (rejecting(); as sample) {
+  <div class="clinical-modal-overlay">
   <div class="form-card">
     <h2>Reject sample #{{ sample.sample_id }}</h2>
     <label for="rejectionReason">Rejection reason
@@ -46,6 +49,7 @@
     @for (error of validationEntries(); track error[0]) { @if (error[0] !== 'rejection_reason') { <p class="error">{{ error[0] }}: {{ error[1] }}</p> } }
     <button class="btn btn-danger" type="button" [disabled]="actionBusy() || !rejectionReason().trim()" (click)="submitRejected()">{{ actionBusy() ? 'Rejecting…' : 'Submit rejection' }}</button>
     <button class="btn" type="button" (click)="rejecting.set(null)">Cancel</button>
+  </div>
   </div>
 }
 </section>

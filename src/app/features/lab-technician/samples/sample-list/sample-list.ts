@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { ChangeDetectorRef } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { errorMessage, fieldErrors } from '../../../../shared/utils/api-error';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -9,7 +10,7 @@ import { LabService } from '../../services/lab.service';
 import { forkJoin } from 'rxjs';
 
 @Component({
-  imports: [FormsModule],
+  imports: [FormsModule, DatePipe],
   selector: 'app-sample-list',
   styleUrl: './sample-list.scss',
   templateUrl: './sample-list.html',

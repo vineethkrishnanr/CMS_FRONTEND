@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
@@ -9,7 +10,7 @@ import { LabOrder, LabTest } from '../../models/lab.model';
 import { catchError, finalize, map, of, switchMap, timeout, TimeoutError } from 'rxjs';
 
 @Component({
-  imports: [FormsModule],
+  imports: [FormsModule, DatePipe],
   selector: 'app-sample-collect',
   styleUrl: './sample-collect.scss',
   templateUrl: './sample-collect.html',
@@ -134,7 +135,7 @@ export class SampleCollect {
     this.validationErrors.set({});
     const payload = {
       sample_type: this.collection().sample_type,
-      ...(this.collection().collected_at ? { collected_at: this.collection().collected_at } : {}),
+      ...(this.collection().collected_at ? { collected_at: new Date(this.collection().collected_at).toISOString() } : {}),
     };
     this.service.collectSample(this.orderId, payload).subscribe({
       next: () => {

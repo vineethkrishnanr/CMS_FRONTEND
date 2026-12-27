@@ -6,6 +6,7 @@ import { ToastService } from '../../../../shared/components/toast/toast.service'
 import { errorMessage, fieldErrors } from '../../../../shared/utils/api-error';
 import { MedicineBatch, Prescription } from '../../models/pharmacy.model';
 import { PharmacyService } from '../../services/pharmacy.service';
+import { todayIso } from '../../../../shared/utils/dates';
 
 @Component({
   imports: [FormsModule],
@@ -60,7 +61,7 @@ export class DispenseForm {
   }
   private filterBatches(): void {
     const prescription = this.prescription();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayIso();
     this.batches.set(this.allBatches.filter((batch) => {
       const medicineMatches = prescription ? Number(batch.medicine) === Number(prescription.medicine) : false;
       const remaining = batch.quantity_remaining === undefined || batch.quantity_remaining === null ? 0 : Number(batch.quantity_remaining);

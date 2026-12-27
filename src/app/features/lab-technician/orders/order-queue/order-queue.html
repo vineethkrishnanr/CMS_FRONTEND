@@ -11,7 +11,7 @@
       <td>{{ testName(order) }}</td>
       <td>{{ sampleType(order) }}</td>
       <td>{{ order.priority || '—' }}</td>
-      <td>{{ value(order, ['ordered_at']) }}</td>
+      <td>@if (order.ordered_at) { {{ order.ordered_at | date:'dd MMM yyyy, h:mm a' }} }</td>
       <td><span class="badge">{{ value(order, ['status']) }}</span></td>
       <td class="row-actions">
         @if (canCollect(order)) { <a class="btn btn-sm" [routerLink]="['/lab/orders', orderId(order), 'collect']">Collect sample</a> }

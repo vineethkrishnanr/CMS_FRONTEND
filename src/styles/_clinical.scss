@@ -1,0 +1,36 @@
+:is(app-order-queue, app-result-detail, app-result-entry, app-result-list, app-sample-collect,
+  app-sample-list, app-test-form, app-test-list, app-batch-form, app-batch-list,
+  app-dispensation-history, app-dispense-form, app-pending-prescriptions,
+  app-medicine-form, app-medicine-list) {
+  .page { max-width: 1200px; margin: 0 auto; padding: 24px; }
+  .page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .form-card { width: 100%; max-width: 640px; display: grid; gap: 14px; padding: 20px; margin: 0 auto; background: var(--surface, #fff); border: 1px solid var(--border, #dfe3ea); border-radius: 12px; box-shadow: 0 8px 24px rgb(15 23 42 / 8%); }
+  .form-card label { display: grid; gap: 6px; font-weight: 600; }
+  .form-card .input, .form-card input:not([type='checkbox']), .form-card textarea, .form-card select { width: 100%; }
+  .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .error { color: var(--danger, #b91c1c); }
+  .muted { color: var(--muted, #64748b); }
+  .row-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .row-actions .btn { margin: 0; }
+}
+
+:is(app-order-queue, app-result-detail, app-result-entry, app-result-list, app-sample-collect,
+  app-sample-list, app-test-form, app-test-list, app-batch-form, app-batch-list,
+  app-dispensation-history, app-dispense-form, app-pending-prescriptions,
+  app-medicine-form, app-medicine-list) .clinical-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(15 23 42 / 72%);
+}
+
+:is(app-order-queue, app-result-detail, app-result-entry, app-result-list, app-sample-collect,
+  app-sample-list, app-test-form, app-test-list, app-batch-form, app-batch-list,
+  app-dispensation-history, app-dispense-form, app-pending-prescriptions,
+  app-medicine-form, app-medicine-list) .clinical-modal-overlay .form-card {
+  max-height: 90vh;
+  overflow-y: auto;
+}

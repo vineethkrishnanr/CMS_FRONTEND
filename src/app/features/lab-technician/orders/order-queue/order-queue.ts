@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { LabService } from '../../services/lab.service';
@@ -8,7 +9,7 @@ import { forkJoin } from 'rxjs';
 import { errorMessage } from '../../../../shared/utils/api-error';
 
 @Component({
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, DatePipe],
   selector: 'app-order-queue',
   styleUrl: './order-queue.scss',
   templateUrl: './order-queue.html',

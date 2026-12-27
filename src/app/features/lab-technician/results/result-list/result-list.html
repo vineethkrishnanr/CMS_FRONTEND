@@ -9,6 +9,7 @@
 </tbody></table></div> }
 
 @if (amending(); as result) {
+  <div class="clinical-modal-overlay">
   <form class="form-card" (ngSubmit)="saveAmend()">
     <h2>Amend verified result #{{ id(result) }}</h2>
     <label>New value<input class="input" [(ngModel)]="amendForm.new_value" name="newValue" required /></label>
@@ -18,5 +19,6 @@
     @for (error of validationEntries(); track error[0]) { <p class="error">{{ error[0] }}: {{ error[1] }}</p> }
     <button class="btn btn-primary" type="submit" [disabled]="actionBusy()">{{ actionBusy() ? 'Submitting…' : 'Submit amendment' }}</button><button class="btn" type="button" (click)="amending.set(null)">Cancel</button>
   </form>
+  </div>
 }
 </section>

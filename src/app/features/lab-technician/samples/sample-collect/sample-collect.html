@@ -22,7 +22,7 @@
       <p><strong>Required sample type:</strong> {{ test()?.sample_type }}</p>
       <p><strong>Lab order ID:</strong> #{{ order()?.lab_order_id }}</p>
       <p><strong>Priority:</strong> {{ order()?.priority || 'Unavailable' }}</p>
-      <p><strong>Order date:</strong> {{ order()?.ordered_at || 'Unavailable' }}</p>
+      @if (order()?.ordered_at) { <p><strong>Order date:</strong> {{ order()?.ordered_at | date:'dd MMM yyyy, h:mm a' }}</p> } @else { <p><strong>Order date:</strong> Unavailable</p> }
       <p><strong>Order status:</strong> {{ order()?.status || 'Unavailable' }}</p>
       @if (order()?.samples?.some(sample => (sample.status || '').toUpperCase() !== 'REJECTED')) { <p class="error">This order already has a sample and cannot have another collected.</p> }
       <label>Collected at (optional)<input class="input" type="datetime-local" [ngModel]="collection().collected_at" (ngModelChange)="collection.update(v => ({ ...v, collected_at: $event }))" name="collected_at" /></label>
